@@ -1,15 +1,18 @@
+using System.IO;
+using Terraria.ModLoader;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Terraria.ModLoader;
 
 namespace gegwdwdw
 {
-	// Please read https://github.com/tModLoader/tModLoader/wiki/Basic-tModLoader-Modding-Guide#mod-skeleton-contents for more information about the various files in a mod.
-	public class gegwdwdw : Mod
-	{
-
-	}
+    public class gegwdwdw : Mod
+    {
+        public override void HandlePacket(BinaryReader reader, int whoAmI)
+        {
+            PhaseNetwork.Handle(reader.ReadByte(), reader, whoAmI);
+        }
+    }
 }

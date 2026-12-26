@@ -1,0 +1,6 @@
+Mods: {
+	gegwdwdw: {
+		DamageClasses.Spirit.DisplayName: spirit damage
+		SpiritSet.Bonus: +{0}% spirit damage
+	}
+}

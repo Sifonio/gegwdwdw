@@ -1,0 +1,6 @@
+Mods: {
+	gegwdwdw: {
+		DamageClasses.Spirit.DisplayName: призрачного урона
+		SpiritSet.Bonus: +{0}% к призрачному урону
+	}
+}

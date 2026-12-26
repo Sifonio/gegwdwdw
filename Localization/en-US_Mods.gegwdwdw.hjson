@@ -1,0 +1,45 @@
+Items: {
+	AshenSoilItem: {
+		Tooltip: ""
+		DisplayName: Ashen Soil Item
+	}
+
+	AshenStoneItem: {
+		Tooltip: ""
+		DisplayName: Ashen Stone Item
+	}
+
+	AshenGrassItem: {
+		Tooltip: ""
+		DisplayName: Ashen Grass Item
+	}
+
+	AshenSoilWallItem: {
+		DisplayName: Ashen Soil Wall Item
+		Tooltip: ""
+	}
+
+	AshenStoneWallItem: {
+		DisplayName: Ashen Stone Wall Item
+		Tooltip: ""
+	}
+
+	AshenLeafItem: {
+		DisplayName: Ashen Leaf Item
+		Tooltip: ""
+	}
+
+	AshenWoodItem: {
+		DisplayName: Ashen Wood Item
+		Tooltip: ""
+	}
+}
+
+"Keybinds.Toggle Cheat Panel.DisplayName": Toggle  Cheat  Panel
+
+Biomes: {
+	AshenBiome: {
+		DisplayName: Ashen Biome
+		TownNPCDialogueName: the Ashen Biome
+	}
+}

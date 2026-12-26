@@ -1,0 +1,68 @@
+Mods: {
+	gegwdwdw: {
+		Keybinds.EchoPhase.DisplayName: Spirit Mode
+
+		Phase: {
+			Ready: Spirit Mode
+			Active: Spirit Mode
+			Cooling: Spirit Mode
+			HostOnly: Only the host can change phase timing.
+			Unbound: unbound
+			Bonus:
+				'''
+				Spirit Mode [{0}] for {1}s. {3}% transparency, weightlessness and invulnerability.
+				+{4} percentage points to critical strike chance, +{5}% movement speed. Cooldown {2}s.
+				'''
+		}
+
+		Configs: {
+			PhaseConfig: {
+				DisplayName: Spirit Mode
+
+				CooldownSeconds: {
+					Label: Shared cooldown in seconds
+					Tooltip: Starts on exit. Changing armor does not clear the cooldown.
+				}
+
+				PaleEchoSeconds: {
+					Label: Pale Echo duration in seconds
+					Tooltip: Requires the complete Echo Hood, Echo Mantle and Echo Greaves set.
+				}
+
+				OtherSets: {
+					Label: Automatically detect other full sets
+					Tooltip: For full sets with a set bonus, duration scales with armor defense. Explicit overrides always apply.
+				}
+
+				ArmorTimes: {
+					Label: Duration overrides by armor set
+					Tooltip: Press plus, select all three pieces and set the duration. First match wins.
+				}
+			}
+
+			PhaseSetRule: {
+				Head: {
+					Label: Helmet
+					Tooltip: ""
+				}
+
+				Body: {
+					Label: Chestpiece
+					Tooltip: ""
+				}
+
+				Legs: {
+					Label: Leggings
+					Tooltip: ""
+				}
+
+				Seconds: {
+					Label: Duration in seconds
+					Tooltip: ""
+				}
+
+				Tooltip: ""
+			}
+		}
+	}
+}
