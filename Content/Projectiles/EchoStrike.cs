@@ -30,7 +30,7 @@ public sealed class EchoStrike : ModProjectile
         Projectile.width = Projectile.height = 16;
         Projectile.friendly = true;
         Projectile.DamageType = DamageClass.Melee;
-        Projectile.penetrate = -1;П
+        Projectile.penetrate = -1;
         Projectile.usesLocalNPCImmunity = true;
         Projectile.localNPCHitCooldown = -1;
         Projectile.ownerHitCheck = true;
