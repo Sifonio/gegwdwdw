@@ -9,7 +9,7 @@ public sealed class WoodenScythe : EchoWeapon
     public override WeaponKind Kind => WeaponKind.Scythe;
 
     public override void SetDefaults() =>
-        Configure(44, 48, damage: 17, ticks: 26, knockback: 4.8f, copper: 120);
+        Configure(44, 48, damage: 15, ticks: 20, knockback: 4.8f, copper: 120);
 
     public override void AddRecipes()
     {

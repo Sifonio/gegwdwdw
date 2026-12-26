@@ -1,0 +1,107 @@
+Mods: {
+	gegwdwdw: {
+		Items: {
+			AWTimber.DisplayName: Пепельная древесина
+
+			AshenWoodBathtub: {
+				DisplayName: Ванна из пепельной древесины
+				Tooltip: ""
+			}
+
+			AshenWoodBed: {
+				DisplayName: Кровать из пепельной древесины
+				Tooltip: У изголовья можно поспать, у изножья — сменить точку возрождения
+			}
+
+			AshenWoodBookcase: {
+				DisplayName: Книжный шкаф из пепельной древесины
+				Tooltip: ""
+			}
+
+			AshenWoodChest: {
+				DisplayName: Сундук из пепельной древесины
+				Tooltip: ""
+			}
+
+			AshenWoodDresser: {
+				DisplayName: Комод из пепельной древесины
+				Tooltip: Верхние ящики хранят вещи, нижние открывают гардероб
+			}
+
+			AshenWoodClock: {
+				DisplayName: Напольные часы из пепельной древесины
+				Tooltip: Показывают время по нажатию правой кнопки мыши
+			}
+
+			AshenWoodDoor: {
+				DisplayName: Дверь из пепельной древесины
+				Tooltip: ""
+			}
+
+			AshenWoodChair: {
+				DisplayName: Стул из пепельной древесины
+				Tooltip: ""
+			}
+
+			AshenWoodSofa: {
+				DisplayName: Диван из пепельной древесины
+				Tooltip: ""
+			}
+
+			AshenWoodPiano: {
+				DisplayName: Пианино из пепельной древесины
+				Tooltip: ""
+			}
+
+			AshenWoodSink: {
+				DisplayName: Раковина из пепельной древесины
+				Tooltip: Служит источником воды для крафта
+			}
+
+			AshenWoodToilet: {
+				DisplayName: Унитаз из пепельной древесины
+				Tooltip: ""
+			}
+
+			AshenWoodTable: {
+				DisplayName: Стол из пепельной древесины
+				Tooltip: ""
+			}
+
+			AshenWoodWorkBench: {
+				DisplayName: Верстак из пепельной древесины
+				Tooltip: ""
+			}
+
+			AshenWoodPlatform: {
+				DisplayName: Платформа из пепельной древесины
+				Tooltip: ""
+			}
+
+			AshenWoodCandle: {
+				DisplayName: Свеча из пепельной древесины
+				Tooltip: Можно включать и выключать проводом
+			}
+
+			AshenWoodCandelabra: {
+				DisplayName: Канделябр из пепельной древесины
+				Tooltip: Можно включать и выключать проводом
+			}
+
+			AshenWoodChandelier: {
+				DisplayName: Люстра из пепельной древесины
+				Tooltip: Можно включать и выключать проводом
+			}
+
+			AshenWoodLamp: {
+				DisplayName: Торшер из пепельной древесины
+				Tooltip: Можно включать и выключать проводом
+			}
+
+			AshenWoodLantern: {
+				DisplayName: Фонарь из пепельной древесины
+				Tooltip: Можно включать и выключать проводом
+			}
+		}
+	}
+}

@@ -1,0 +1,107 @@
+Mods: {
+	gegwdwdw: {
+		Items: {
+			AWTimber.DisplayName: Ashen Wood
+
+			AshenWoodBathtub: {
+				DisplayName: Ashen Wood Bathtub
+				Tooltip: ""
+			}
+
+			AshenWoodBed: {
+				DisplayName: Ashen Wood Bed
+				Tooltip: Use the pillow to sleep or the foot to set your spawn point
+			}
+
+			AshenWoodBookcase: {
+				DisplayName: Ashen Wood Bookcase
+				Tooltip: ""
+			}
+
+			AshenWoodChest: {
+				DisplayName: Ashen Wood Chest
+				Tooltip: ""
+			}
+
+			AshenWoodDresser: {
+				DisplayName: Ashen Wood Dresser
+				Tooltip: Use the top drawers for storage and the bottom drawers to change clothes
+			}
+
+			AshenWoodClock: {
+				DisplayName: Ashen Wood Clock
+				Tooltip: Right-click to check the time
+			}
+
+			AshenWoodDoor: {
+				DisplayName: Ashen Wood Door
+				Tooltip: ""
+			}
+
+			AshenWoodChair: {
+				DisplayName: Ashen Wood Chair
+				Tooltip: ""
+			}
+
+			AshenWoodSofa: {
+				DisplayName: Ashen Wood Sofa
+				Tooltip: ""
+			}
+
+			AshenWoodPiano: {
+				DisplayName: Ashen Wood Piano
+				Tooltip: ""
+			}
+
+			AshenWoodSink: {
+				DisplayName: Ashen Wood Sink
+				Tooltip: Acts as a water source for crafting
+			}
+
+			AshenWoodToilet: {
+				DisplayName: Ashen Wood Toilet
+				Tooltip: ""
+			}
+
+			AshenWoodTable: {
+				DisplayName: Ashen Wood Table
+				Tooltip: ""
+			}
+
+			AshenWoodWorkBench: {
+				DisplayName: Ashen Wood Work Bench
+				Tooltip: ""
+			}
+
+			AshenWoodPlatform: {
+				DisplayName: Ashen Wood Platform
+				Tooltip: ""
+			}
+
+			AshenWoodCandle: {
+				DisplayName: Ashen Wood Candle
+				Tooltip: Can be toggled with wire
+			}
+
+			AshenWoodCandelabra: {
+				DisplayName: Ashen Wood Candelabra
+				Tooltip: Can be toggled with wire
+			}
+
+			AshenWoodChandelier: {
+				DisplayName: Ashen Wood Chandelier
+				Tooltip: Can be toggled with wire
+			}
+
+			AshenWoodLamp: {
+				DisplayName: Ashen Wood Lamp
+				Tooltip: Can be toggled with wire
+			}
+
+			AshenWoodLantern: {
+				DisplayName: Ashen Wood Lantern
+				Tooltip: Can be toggled with wire
+			}
+		}
+	}
+}
