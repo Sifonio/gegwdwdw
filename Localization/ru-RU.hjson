@@ -1,0 +1,68 @@
+Mods: {
+	PaleEchoWeapons: {
+		Items: {
+			DimSoulBlade: {
+				DisplayName: Клинок тусклой души
+				Tooltip: Удерживай атаку для серии из трёх взмахов. Последний описывает полный круг и наносит на 50% больше урона.
+			}
+
+			BoneScratchers: {
+				DisplayName: Костяные когти
+				Tooltip: Удерживай атаку для серии. Третий взмах наносит два перекрёстных удара по 80% урона.
+			}
+
+			RustedStiletto: {
+				DisplayName: Ржавый стилет
+				Tooltip: Удерживай атаку для серии. В конце стилет наносит три быстрых укола по 62,5% урона.
+			}
+		}
+
+		Projectiles.EchoStrike.DisplayName: Удар Эха
+
+		RecipeGroups: {
+			Metals: Медный или оловянный слиток
+			Remains: Гнилой кусок или позвонок
+		}
+	}
+
+	gegwdwdw: {
+		Items: {
+			EchoGreaves: {
+				// DisplayName: Echo Greaves
+				// Tooltip: ""
+			}
+
+			EchoHood: {
+				// DisplayName: Echo Hood
+				// Tooltip: ""
+			}
+
+			EchoMantle: {
+				// DisplayName: Echo Mantle
+				// Tooltip: ""
+			}
+
+			BoneScratchers: {
+				// DisplayName: Bone Scratchers
+				// Tooltip: ""
+			}
+
+			DimSoulBlade: {
+				// DisplayName: Dim Soul Blade
+				// Tooltip: ""
+			}
+
+			RustedStiletto: {
+				// DisplayName: Rusted Stiletto
+				// Tooltip: ""
+			}
+
+			WoodenScythe: {
+				// DisplayName: Wooden Scythe
+				// Tooltip: ""
+			}
+		}
+
+		// Projectiles.EchoStrike.DisplayName: Echo Strike
+	}
+}
