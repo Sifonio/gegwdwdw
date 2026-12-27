@@ -179,10 +179,15 @@ namespace gegwdwdw.Common.Systems
             int maxDepth = (int)Main.rockLayer + 80;
             double noiseSeed = WorldGen.genRand.NextDouble() * 100.0;
 
+            int edgeWidth = Math.Min(actualWidth / 4, Math.Clamp(actualWidth / 12, 32, 48));
+            int edgeSeed = (int)(noiseSeed * 1000000);
+
             // 4. Полностью зачищаем чужие деревья (включая жёлтую иву, сакуру, пальмы, кактусы)
             // и заменяем блоки/стены внутри области биома
             for (int x = leftX; x <= rightX; x++)
             {
+                int edgeDistance = Math.Min(x - leftX, rightX - x);
+                double side = edgeWidth == 0 ? 1.0 : Math.Min(1.0, (double)edgeDistance / edgeWidth);
                 double tNorm = (double)(x - leftX) / actualWidth;
                 double depthCurve = Math.Sin(tNorm * Math.PI);
                 int surfaceApprox = (int)Main.worldSurface;
@@ -200,6 +205,16 @@ namespace gegwdwdw.Common.Systems
                         continue;
                     if (tile.HasTile && IsProtectedTile(tile.TileType))
                         continue;
+
+                    // Одна маска для грунта и стен. Растения обрабатываем целиком
+                    // по прежним правилам, чтобы не разрезать стволы и кактусы.
+                    double coverage = Math.Min(side, (bottomY - y) / 16.0);
+                    if (coverage < 1.0 && !InAshenPatch(x, y, edgeSeed, coverage))
+                    {
+                        if (tile.HasTile && IsForeignTreeOrPlant(tile.TileType))
+                            tile.ClearTile();
+                        continue;
+                    }
 
                     if (tile.WallType > 0 && !Main.wallHouse[tile.WallType])
                     {
@@ -302,6 +317,43 @@ namespace gegwdwdw.Common.Systems
                         lastTreeX = x;
                     }
                 }
+            }
+        }
+
+        // Связные пятна двух размеров, без дополнительных вызовов WorldGen.genRand.
+        private static bool InAshenPatch(int x, int y, int seed, double coverage)
+        {
+            if (coverage <= 0.0)
+                return false;
+
+            double noise = 0.72 * PatchNoise(x, y, 7, 5, seed)
+                         + 0.28 * PatchNoise(x, y, 3, 2, seed + 1);
+            return noise < coverage;
+        }
+
+        private static double PatchNoise(int x, int y, int width, int height, int seed)
+        {
+            int u = x / width;
+            int v = y / height;
+            double tx = (double)(x % width) / width;
+            double ty = (double)(y % height) / height;
+            tx *= tx * (3 - 2 * tx);
+            ty *= ty * (3 - 2 * ty);
+            double a = Corner(u, v, seed) * (1 - tx) + Corner(u + 1, v, seed) * tx;
+            double b = Corner(u, v + 1, seed) * (1 - tx) + Corner(u + 1, v + 1, seed) * tx;
+            return a * (1 - ty) + b * ty;
+        }
+
+        private static double Corner(int u, int v, int seed)
+        {
+            unchecked
+            {
+                uint h = (uint)u * 0x9E3779B1u ^ (uint)v * 0x85EBCA77u ^ (uint)seed;
+                h ^= h >> 16;
+                h *= 0x7FEB352Du;
+                h ^= h >> 15;
+                h *= 0x846CA68Bu;
+                return (h ^ (h >> 16)) / 4294967296.0;
             }
         }
 
