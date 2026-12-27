@@ -1,0 +1,26 @@
+Mods: {
+	gegwdwdw: {
+		NPCs: {
+			Mossling.DisplayName: Mossling
+			Undertow.DisplayName: Porcelain Undertow
+			Ringer.DisplayName: Armless Bell Ringer
+			Mourner.DisplayName: Stilt Mourner
+			Glasswing.DisplayName: Glasswing
+			NameStealer.DisplayName: Collector of Names
+			MarshGuide.DisplayName: Marsh Firefly
+			VowMark.DisplayName: Weak Point
+		}
+
+		Projectiles.MarshStrike.DisplayName: Marsh Spirit Strike
+
+		MarshLore: {
+			Mossling: A bold leap always ends the same way. Watch for two little heels poking out of the moss.
+			Undertow: A porcelain cup floats upside down in the shallows. Step aside before the ripples meet.
+			Ringer: Strike the clapper to silence the bell. If the bell rings, jump over the wave.
+			Mourner: A single brass nail holds its weight when it raises a stilt. Two blows knock it loose.
+			Glasswing: Step away from the blue glint at your feet. The needles fall where it first appeared. Strike the moth to break the middle needle.
+			NameStealer: There is room for your name inside its coat. Cut your shadow before the last tag goes dark.
+			MarshGuide: Follow its green thread to the descent. If you stop, it waits.
+		}
+	}
+}
