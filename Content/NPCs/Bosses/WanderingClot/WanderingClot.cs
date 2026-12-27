@@ -2,6 +2,8 @@ using System;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.Audio;
+using Terraria.GameContent.ItemDropRules;
+using gegwdwdw.Content.Items.Materials;
 using Terraria.ID;
 using Terraria.ModLoader;
 using gegwdwdw.Content.Projectiles.WanderingClot;
@@ -20,6 +22,11 @@ namespace gegwdwdw.Content.NPCs.Bosses.WanderingClot
 
         private bool phase2Triggered = false;
 
+        public override void ModifyNPCLoot(NPCLoot npcLoot)
+        {
+            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<SpiritSlime>(), 1, 20, 27));
+        }
+
         public override void SetStaticDefaults()
         {
             Main.npcFrameCount[Type] = 8; // В 2 раза больше кадров анимации
@@ -34,7 +41,7 @@ namespace gegwdwdw.Content.NPCs.Bosses.WanderingClot
             NPC.height = 192;
             NPC.damage = 32;
             NPC.defense = 8;
-            NPC.lifeMax = 2200;
+            NPC.lifeMax = 1600;
             NPC.HitSound = SoundID.NPCHit1;
             NPC.DeathSound = SoundID.NPCDeath1;
             NPC.value = Item.buyPrice(gold: 2);

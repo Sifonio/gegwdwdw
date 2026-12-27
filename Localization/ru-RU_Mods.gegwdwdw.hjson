@@ -1,4 +1,14 @@
 Items: {
+	SpiritSlime: {
+		DisplayName: Духовная слизь
+		Tooltip: ""
+	}
+
+	ShadowShard: {
+		DisplayName: Осколок Тени
+		Tooltip: ""
+	}
+
 	AshenSoilItem: {
 		// Tooltip: ""
 		// DisplayName: Ashen Soil Item

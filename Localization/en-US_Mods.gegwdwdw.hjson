@@ -1,4 +1,14 @@
 Items: {
+	SpiritSlime: {
+		DisplayName: Spirit Slime
+		Tooltip: ""
+	}
+
+	ShadowShard: {
+		DisplayName: Shadow Shard
+		Tooltip: ""
+	}
+
 	AshenSoilItem: {
 		Tooltip: ""
 		DisplayName: Ashen Soil Item

@@ -131,6 +131,22 @@ public sealed class Ringer : SpiritMob
 // ПЛАКАЛЬЩИК. Raise задаёт время до топота. Kneel задаёт длительность оглушения.
 public sealed class Mourner : SpiritMob
 {
+    // SpiritMob отключает обычную добычу. Осколки создаём только на стороне мира.
+    public override bool PreKill()
+    {
+        if (Host)
+        {
+            int count = Main.rand.Next(2) + Main.rand.Next(2);
+            if (count > 0)
+            {
+                int shard = ModContent.ItemType<global::gegwdwdw.Content.Items.Materials.ShadowShard>();
+                Terraria.Item.NewItem(NPC.GetSource_Loot(), NPC.Hitbox, shard, count);
+            }
+        }
+
+        return base.PreKill();
+    }
+
     // После двух попаданий в опору вместо топота Плакальщик встаёт на колени.
     internal const int Raise = 54, Kneel = 90;
     protected override int Frames => 28;
