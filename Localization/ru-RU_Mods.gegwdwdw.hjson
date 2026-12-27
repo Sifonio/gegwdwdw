@@ -48,10 +48,17 @@ Items: {
 	// Предмет призыва босса
 	DampLump: {
 	}
+
+	CrackedMask: {
+		// DisplayName: Cracked Mask
+		// Tooltip: ""
+	}
 }
 
 // Босс и его миньоны
 NPCs: {
+	// ChoirOfWhispers.DisplayName: Choir Of Whispers
+	// EchoOfChoir.DisplayName: Echo Of Choir
 }
 
 // Горячие клавиши
