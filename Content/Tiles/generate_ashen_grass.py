@@ -89,7 +89,7 @@ def load_soil_base():
                 return tile
 
     # Запасной вариант, если AshenSoilTile.png не найден в этой папке
-    print("AshenSoilTile.png не найден рядом — сгенерирована стандартная пепельная земля")
+    print("AshenSoilTile.png не найден рядом - сгенерирована стандартная пепельная земля")
     tile = Image.new("RGBA", (CELL, CELL))
     px = tile.load()
     rng = random.Random(42)
@@ -171,8 +171,9 @@ def apply_natural_edge_profile(cell, sides, seed):
                 px[x, y] = (0, 0, 0, 0)
 
     # Keep the existing moss palette and interior texture, tracing a dark rim
-    # around the new cutouts. A 1px highlight keeps the top edge readable.
+    # around the new cutouts. Preserve a thicker bright green band under top cutouts.
     rim_dark = (30, 35, 28, 255)
+    moss_mid = (66, 75, 57, 255)
     moss_light = (88, 97, 74, 255)
     for y in range(CELL):
         for x in range(CELL):
@@ -184,8 +185,12 @@ def apply_natural_edge_profile(cell, sides, seed):
             )
             if beside_cutout:
                 px[x, y] = rim_dark
-            elif "U" in sides and profiles["U"][x] > 0 and y == profiles["U"][x] + 1:
-                px[x, y] = moss_light
+            elif "U" in sides and profiles["U"][x] > 0:
+                offset = y - profiles["U"][x]
+                if offset in (1, 2):
+                    px[x, y] = moss_light
+                elif offset == 3:
+                    px[x, y] = moss_mid
     return out
 
 
@@ -201,7 +206,10 @@ def draw_grass_cell(base_soil, sides, seed):
     moss_light = (88, 97, 74, 255)
     ash_speck = (106, 112, 92, 255)
 
-    def paint_turf_pixel(x, y, dist, depth, is_top=False):
+    def paint_turf_pixel(x, y, dist, depth, edge):
+        is_top = edge == "U"
+        is_side = edge in ("L", "R")
+
         if dist == 0:
             # Наружный край: тёмный контур с редкими светлыми травинками
             if is_top and rng.random() < 0.35:
@@ -211,10 +219,18 @@ def draw_grass_cell(base_soil, sides, seed):
         elif dist == 1:
             if is_top:
                 px[x, y] = ash_speck if rng.random() < 0.16 else moss_light
+            elif is_side:
+                px[x, y] = moss_light if rng.random() < 0.35 else moss_mid
             else:
                 px[x, y] = moss_mid
+        elif dist == 2 and is_top and dist < depth - 1:
+            # Расширенный верхний светло-зеленый слой
+            px[x, y] = moss_light
+        elif dist == 3 and is_top and dist < depth - 1:
+            # Плавный переход от самого зеленого слоя к среднему мху
+            px[x, y] = moss_light if rng.random() < 0.45 else moss_mid
         elif dist < depth - 1:
-            px[x, y] = moss_mid if rng.random() < 0.65 else moss_deep
+            px[x, y] = moss_mid if rng.random() < 0.75 else moss_deep
         elif dist == depth - 1:
             px[x, y] = moss_deep
         elif dist == depth:
@@ -224,19 +240,19 @@ def draw_grass_cell(base_soil, sides, seed):
     # Левый край
     if "L" in sides:
         for y in range(CELL):
-            depth = 2 + rng.randint(0, 2)
+            depth = 3 + rng.randint(0, 2)
             for d in range(depth + 1):
                 if d < CELL:
-                    paint_turf_pixel(d, y, d, depth, is_top=False)
+                    paint_turf_pixel(d, y, d, depth, edge="L")
 
     # Правый край
     if "R" in sides:
         for y in range(CELL):
-            depth = 2 + rng.randint(0, 2)
+            depth = 3 + rng.randint(0, 2)
             for d in range(depth + 1):
                 x = CELL - 1 - d
                 if x >= 0:
-                    paint_turf_pixel(x, y, d, depth, is_top=False)
+                    paint_turf_pixel(x, y, d, depth, edge="R")
 
     # Нижний край (тонкий свисающий мох/корешки)
     if "D" in sides:
@@ -245,17 +261,17 @@ def draw_grass_cell(base_soil, sides, seed):
             for d in range(depth + 1):
                 y = CELL - 1 - d
                 if y >= 0:
-                    paint_turf_pixel(x, y, d, depth, is_top=False)
+                    paint_turf_pixel(x, y, d, depth, edge="D")
 
-    # Верхний край (основной густой слой пепельной травы — рисуем поверх боковых)
+    # Верхний край (основной густой слой пепельной травы - рисуем поверх боковых)
     if "U" in sides:
         for x in range(CELL):
-            depth = 3 + rng.randint(0, 2)
-            if rng.random() < 0.20:
+            depth = 5 + rng.randint(0, 2)
+            if rng.random() < 0.25:
                 depth += 1  # Небольшие свисающие пучки мха
             for d in range(depth + 1):
                 if d < CELL:
-                    paint_turf_pixel(x, d, d, depth, is_top=True)
+                    paint_turf_pixel(x, d, d, depth, edge="U")
 
     return apply_natural_edge_profile(cell, sides, seed)
 
