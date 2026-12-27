@@ -48,16 +48,11 @@ namespace gegwdwdw.Content.Biomes
                 scrollX += drawW;
             float startX = -scrollX;
 
-            // Экранная координата ног персонажа
-            float playerFeetScreenY = Main.screenHeight * 0.5f + 22f;
-            if (Main.LocalPlayer != null && Main.LocalPlayer.active)
-                playerFeetScreenY = Main.LocalPlayer.Bottom.Y - Main.screenPosition.Y;
-
-            // Линия земли (основание дома и корни большого дерева) на текстуре AshenBg_Full — 75% от верха
+            // На склонах ноги игрока и камера смещаются в разные моменты.
+            // Держим берег на постоянной высоте относительно центра экрана.
             const float groundLineRatio = 0.75f;
-            const float feetOffsetPx = 10f; // +10 px ниже подошв, чтобы постройки стояли на земле, а не парили
-
-            float drawY = playerFeetScreenY + feetOffsetPx - drawH * groundLineRatio;
+            const float shoreOffsetPx = 32f; // 22 пикселя до ног + 10 до берега
+            float drawY = (float)Math.Round(Main.screenHeight * 0.5f + shoreOffsetPx - drawH * groundLineRatio);
 
             // Подстраиваем яркость под день/ночь, оставляя фон читаемым ночью
             float skyLum = (Main.ColorOfTheSkies.R + Main.ColorOfTheSkies.G + Main.ColorOfTheSkies.B) / (3f * 255f);
