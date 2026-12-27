@@ -128,6 +128,67 @@ def darken(rgba, factor):
     return (clamp(rgba[0] * factor), clamp(rgba[1] * factor), clamp(rgba[2] * factor), 255)
 
 
+def apply_natural_edge_profile(cell, sides, seed):
+    """Cut crisp 2px contours ONLY on air-facing edges of standard terrain frames.
+
+    This is sprite framing, not terrain smoothing: block shape and collision
+    are not changed. Connected sides and internal/merge frames stay opaque.
+    No resampling, blur, or partially transparent pixels are used.
+    """
+    if not sides:
+        return cell.copy()
+
+    out = cell.copy()
+    rng = random.Random(seed + 81031)
+    profiles = {side: [0] * CELL for side in ("U", "D", "L", "R")}
+    patterns = ((4, 6), (8,), (4, 10), (6,), (8, 10))
+    for side in ("U", "D", "L", "R"):
+        if side not in sides:
+            continue
+        for start in rng.choice(patterns):
+            profiles[side][start] = 2
+            profiles[side][start + 1] = 2
+
+    # Trim only convex outside corners. Never cut a shared/internal corner.
+    for vertical, horizontal, corner_x, corner_y in (
+        ("U", "L", 0, 0), ("U", "R", CELL - 2, 0),
+        ("D", "L", 0, CELL - 2), ("D", "R", CELL - 2, CELL - 2),
+    ):
+        if vertical in sides and horizontal in sides:
+            for i in range(2):
+                profiles[vertical][corner_x + i] = 2
+                profiles[horizontal][corner_y + i] = 2
+
+    visible = [[True] * CELL for _ in range(CELL)]
+    px = out.load()
+    for y in range(CELL):
+        for x in range(CELL):
+            visible[y][x] = (
+                y >= profiles["U"][x] and y < CELL - profiles["D"][x]
+                and x >= profiles["L"][y] and x < CELL - profiles["R"][y]
+            )
+            if not visible[y][x]:
+                px[x, y] = (0, 0, 0, 0)
+
+    # Keep the existing moss palette and interior texture, tracing a dark rim
+    # around the new cutouts. A 1px highlight keeps the top edge readable.
+    rim_dark = (30, 35, 28, 255)
+    moss_light = (88, 97, 74, 255)
+    for y in range(CELL):
+        for x in range(CELL):
+            if not visible[y][x]:
+                continue
+            beside_cutout = any(
+                0 <= nx < CELL and 0 <= ny < CELL and not visible[ny][nx]
+                for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))
+            )
+            if beside_cutout:
+                px[x, y] = rim_dark
+            elif "U" in sides and profiles["U"][x] > 0 and y == profiles["U"][x] + 1:
+                px[x, y] = moss_light
+    return out
+
+
 def draw_grass_cell(base_soil, sides, seed):
     rng = random.Random(seed)
     cell = make_soil_variant(base_soil, rng)
@@ -196,17 +257,7 @@ def draw_grass_cell(base_soil, sides, seed):
                 if d < CELL:
                     paint_turf_pixel(x, d, d, depth, is_top=True)
 
-    # Затемняем наружные углы (без прозрачности!), чтобы не было дырок на ступеньках
-    if "U" in sides and "L" in sides:
-        px[0, 0] = rim_dark
-    if "U" in sides and "R" in sides:
-        px[CELL - 1, 0] = rim_dark
-    if "D" in sides and "L" in sides:
-        px[0, CELL - 1] = rim_dark
-    if "D" in sides and "R" in sides:
-        px[CELL - 1, CELL - 1] = rim_dark
-
-    return cell
+    return apply_natural_edge_profile(cell, sides, seed)
 
 
 def build_grass_sheet():
@@ -220,7 +271,7 @@ def build_grass_sheet():
             sheet.paste(cell, (c * STRIDE, r * STRIDE))
 
     sheet.save("AshenGrassTile.png")
-    print("Готово! Новый файл AshenGrassTile.png (288x270) сохранён без прозрачных дырок.")
+    print("Saved AshenGrassTile.png (288x270): crisp natural outer edges, intact internal frames.")
 
 
 if __name__ == "__main__":

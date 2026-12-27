@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
 using Terraria.IO;
@@ -180,10 +179,15 @@ namespace gegwdwdw.Common.Systems
             int maxDepth = (int)Main.rockLayer + 80;
             double noiseSeed = WorldGen.genRand.NextDouble() * 100.0;
 
+            int edgeWidth = Math.Min(actualWidth / 4, Math.Clamp(actualWidth / 12, 32, 48));
+            int edgeSeed = (int)(noiseSeed * 1000000);
+
             // 4. Полностью зачищаем чужие деревья (включая жёлтую иву, сакуру, пальмы, кактусы)
             // и заменяем блоки/стены внутри области биома
             for (int x = leftX; x <= rightX; x++)
             {
+                int edgeDistance = Math.Min(x - leftX, rightX - x);
+                double side = edgeWidth == 0 ? 1.0 : Math.Min(1.0, (double)edgeDistance / edgeWidth);
                 double tNorm = (double)(x - leftX) / actualWidth;
                 double depthCurve = Math.Sin(tNorm * Math.PI);
                 int surfaceApprox = (int)Main.worldSurface;
@@ -201,6 +205,16 @@ namespace gegwdwdw.Common.Systems
                         continue;
                     if (tile.HasTile && IsProtectedTile(tile.TileType))
                         continue;
+
+                    // Одна маска для грунта и стен. Растения обрабатываем целиком
+                    // по прежним правилам, чтобы не разрезать стволы и кактусы.
+                    double coverage = Math.Min(side, (bottomY - y) / 16.0);
+                    if (coverage < 1.0 && !InAshenPatch(x, y, edgeSeed, coverage))
+                    {
+                        if (tile.HasTile && IsForeignTreeOrPlant(tile.TileType))
+                            tile.ClearTile();
+                        continue;
+                    }
 
                     if (tile.WallType > 0 && !Main.wallHouse[tile.WallType])
                     {
@@ -241,13 +255,14 @@ namespace gegwdwdw.Common.Systems
                     {
                         tile.TileType = stoneType;
                     }
+
+                    // Only replace the material. Preserve the vanilla tile shape,
+                    // including existing slopes/half blocks, caves and liquid amounts.
+                    // Do not flatten blocks or run another terrain-smoothing pass.
                 }
             }
 
-            // 5. Формируем плавный «пустынный» ландшафт: пологие дюны, мелкие лужи и сглаженные склоны
-            ShapeDesertLikeTerrain(leftX, rightX, soilType, grassType, soilWallType);
-
-            // 6. Выращиваем пепельную траву на всей сухой открытой поверхности земли
+            // 5. Выращиваем пепельную траву на всей сухой открытой поверхности земли
             for (int x = leftX; x <= rightX; x++)
             {
                 int surfaceLimit = (int)Main.worldSurface + 25;
@@ -262,7 +277,7 @@ namespace gegwdwdw.Common.Systems
                 }
             }
 
-            // 7. Обновляем рамки и слияния всех блоков и стен биома
+            // 6. Обновляем рамки и слияния всех блоков и стен биома
             for (int x = leftX - 2; x <= rightX + 2; x++)
             {
                 for (int y = 40; y <= Math.Min(Main.maxTilesY - 50, maxDepth + 20); y++)
@@ -275,7 +290,7 @@ namespace gegwdwdw.Common.Systems
                 }
             }
 
-            // 8. Выращиваем срубаемые деревья AshenTree на сухих участках
+            // 7. Выращиваем срубаемые деревья AshenTree на сухих участках
             int lastTreeX = leftX + 4;
             for (int x = leftX + 8; x <= rightX - 8; x++)
             {
@@ -296,20 +311,49 @@ namespace gegwdwdw.Common.Systems
 
                 if (groundY != -1 && CanGrowAshenTree(x, groundY, grassType, soilType))
                 {
-                    // Выравниваем 3 блока почвы под корни (на скошенных склонах деревья не растут)
-                    for (int dx = -1; dx <= 1; dx++)
-                    {
-                        Tile g = Main.tile[x + dx, groundY];
-                        g.Slope = SlopeType.Solid;
-                        g.IsHalfBlock = false;
-                        WorldGen.SquareTileFrame(x + dx, groundY, true);
-                    }
-
+                    // Use naturally flat ground; never reshape a slope for a tree.
                     if (WorldGen.GrowTree(x, groundY))
                     {
                         lastTreeX = x;
                     }
                 }
+            }
+        }
+
+        // Связные пятна двух размеров, без дополнительных вызовов WorldGen.genRand.
+        private static bool InAshenPatch(int x, int y, int seed, double coverage)
+        {
+            if (coverage <= 0.0)
+                return false;
+
+            double noise = 0.72 * PatchNoise(x, y, 7, 5, seed)
+                         + 0.28 * PatchNoise(x, y, 3, 2, seed + 1);
+            return noise < coverage;
+        }
+
+        private static double PatchNoise(int x, int y, int width, int height, int seed)
+        {
+            int u = x / width;
+            int v = y / height;
+            double tx = (double)(x % width) / width;
+            double ty = (double)(y % height) / height;
+            tx *= tx * (3 - 2 * tx);
+            ty *= ty * (3 - 2 * ty);
+            double a = Corner(u, v, seed) * (1 - tx) + Corner(u + 1, v, seed) * tx;
+            double b = Corner(u, v + 1, seed) * (1 - tx) + Corner(u + 1, v + 1, seed) * tx;
+            return a * (1 - ty) + b * ty;
+        }
+
+        private static double Corner(int u, int v, int seed)
+        {
+            unchecked
+            {
+                uint h = (uint)u * 0x9E3779B1u ^ (uint)v * 0x85EBCA77u ^ (uint)seed;
+                h ^= h >> 16;
+                h *= 0x7FEB352Du;
+                h ^= h >> 15;
+                h *= 0x846CA68Bu;
+                return (h ^ (h >> 16)) / 4294967296.0;
             }
         }
 
@@ -357,217 +401,6 @@ namespace gegwdwdw.Common.Systems
                 || type == TileID.MushroomPlants;
         }
 
-        private static void ShapeDesertLikeTerrain(int leftX, int rightX, ushort soilType, ushort grassType, ushort soilWallType)
-        {
-            int width = rightX - leftX + 1;
-            if (width < 30)
-                return;
-
-            int[] origY = new int[width];
-            bool[] protectedCol = new bool[width];
-
-            for (int i = 0; i < width; i++)
-            {
-                int x = leftX + i;
-                origY[i] = FindSurfaceY(x);
-                protectedCol[i] = IsProtectedColumn(x, origY[i]);
-            }
-
-            // Отступ защиты 6 блоков вокруг Данжа и сундуков
-            bool[] paddedProtected = (bool[])protectedCol.Clone();
-            for (int i = 0; i < width; i++)
-            {
-                if (!protectedCol[i])
-                    continue;
-                for (int k = Math.Max(0, i - 6); k <= Math.Min(width - 1, i + 6); k++)
-                    paddedProtected[k] = true;
-            }
-            protectedCol = paddedProtected;
-
-            int leftEdgeY = origY[0];
-            int rightEdgeY = origY[width - 1];
-            double phase1 = WorldGen.genRand.NextDouble() * Math.PI * 2.0;
-            double phase2 = WorldGen.genRand.NextDouble() * Math.PI * 2.0;
-
-            int[] targetY = new int[width];
-            const int edgeBlend = 28;
-
-            // 1. Строим плавную волнистую линию дюн с мягкой стыковкой на краях
-            for (int i = 0; i < width; i++)
-            {
-                if (protectedCol[i])
-                {
-                    targetY[i] = origY[i];
-                    continue;
-                }
-
-                float distEdge = Math.Min(i, width - 1 - i);
-                float distProtected = edgeBlend;
-                for (int d = 1; d < edgeBlend; d++)
-                {
-                    if ((i - d >= 0 && protectedCol[i - d]) || (i + d < width && protectedCol[i + d]))
-                    {
-                        distProtected = d;
-                        break;
-                    }
-                }
-
-                float w = MathHelper.Clamp(Math.Min(distEdge, distProtected) / edgeBlend, 0f, 1f);
-                w = w * w * (3f - 2f * w); // Smoothstep
-
-                float t = i / (float)(width - 1);
-                double baseLine = MathHelper.Lerp(leftEdgeY, rightEdgeY, t);
-
-                // Пологие «пустынные» волны с небольшой амплитудой
-                double dune = Math.Sin(i * 0.038 + phase1) * 4.0 + Math.Sin(i * 0.088 + phase2) * 1.5;
-
-                double desired = baseLine + dune;
-                targetY[i] = (int)Math.Round(MathHelper.Lerp(origY[i], (float)desired, w));
-            }
-
-            // 2. Сглаживание профиля (2 прохода), чтобы не было резких ступенек
-            for (int pass = 0; pass < 2; pass++)
-            {
-                int[] smoothed = (int[])targetY.Clone();
-                for (int i = 2; i < width - 2; i++)
-                {
-                    if (protectedCol[i])
-                        continue;
-                    smoothed[i] = (int)Math.Round(
-                        (targetY[i - 2] + targetY[i - 1] * 2 + targetY[i] * 3 + targetY[i + 1] * 2 + targetY[i + 2]) / 9.0
-                    );
-                }
-                targetY = smoothed;
-            }
-
-            // 3. Добавляем 1-2 неглубокие лужи (как мелкие водоёмы в пустыне)
-            int puddleCount = width > 220 ? 2 : 1;
-            var puddles = new List<(int left, int right, int waterLevel)>();
-
-            for (int p = 0; p < puddleCount; p++)
-            {
-                float frac = (p + 1f) / (puddleCount + 1f);
-                int center = (int)(width * frac) + WorldGen.genRand.Next(-16, 17);
-                int halfW = WorldGen.genRand.Next(10, 16);
-
-                int pLeft = Math.Max(edgeBlend + 4, center - halfW);
-                int pRight = Math.Min(width - 1 - edgeBlend - 4, center + halfW);
-                if (pRight - pLeft < 10)
-                    continue;
-
-                bool hitsProtected = false;
-                for (int i = pLeft - 2; i <= pRight + 2; i++)
-                {
-                    if (protectedCol[i])
-                    {
-                        hitsProtected = true;
-                        break;
-                    }
-                }
-                if (hitsProtected)
-                    continue;
-
-                int rimY = Math.Max(targetY[pLeft], targetY[pRight]);
-                int waterLevel = rimY + 1;
-                int puddleDepth = WorldGen.genRand.Next(2, 4); // 2-3 блока глубиной
-
-                for (int i = pLeft + 1; i < pRight; i++)
-                {
-                    float norm = Math.Abs(i - center) / (float)Math.Max(1, halfW);
-                    int bowlY = rimY + (int)Math.Round(Math.Cos(Math.Min(1f, norm) * Math.PI * 0.5) * (puddleDepth + 1));
-                    if (bowlY > targetY[i])
-                        targetY[i] = bowlY;
-                }
-
-                puddles.Add((pLeft, pRight, waterLevel));
-            }
-
-            // 4. Применяем новый профиль поверхности к миру
-            for (int i = 0; i < width; i++)
-            {
-                if (protectedCol[i])
-                    continue;
-
-                int x = leftX + i;
-                int surfY = targetY[i];
-                int clearFrom = Math.Max(45, Math.Min(origY[i], surfY) - 35);
-
-                // Срезаем всё лишнее выше новой поверхности
-                for (int y = clearFrom; y < surfY; y++)
-                {
-                    Tile tile = Main.tile[x, y];
-                    if (tile.HasTile && IsProtectedTile(tile.TileType))
-                        continue;
-
-                    tile.ClearTile();
-                    tile.LiquidAmount = 0;
-                    if (!Main.wallDungeon[tile.WallType])
-                        tile.WallType = 0;
-                }
-
-                // Формируем плотную верхнюю корку почвы без ям и рваных пещер прямо под ногами
-                int fillTo = Math.Min(Main.maxTilesY - 120, Math.Max(origY[i] + 8, surfY + 16));
-                for (int y = surfY; y <= fillTo; y++)
-                {
-                    Tile tile = Main.tile[x, y];
-                    if (tile.HasTile && IsProtectedTile(tile.TileType))
-                        continue;
-
-                    tile.HasTile = true;
-                    tile.TileType = y == surfY ? grassType : soilType;
-                    tile.Slope = SlopeType.Solid;
-                    tile.IsHalfBlock = false;
-                    tile.LiquidAmount = 0;
-
-                    if (y >= surfY + 2 && tile.WallType == 0)
-                        tile.WallType = soilWallType;
-                }
-            }
-
-            // 5. Наполняем мелкие лужи водой и убираем траву со дна луж
-            foreach (var (pLeft, pRight, waterLevel) in puddles)
-            {
-                for (int i = pLeft; i <= pRight; i++)
-                {
-                    int x = leftX + i;
-                    int floorY = targetY[i];
-                    if (floorY > waterLevel)
-                    {
-                        Main.tile[x, floorY].TileType = soilType;
-                        for (int y = waterLevel; y < floorY; y++)
-                        {
-                            Tile t = Main.tile[x, y];
-                            t.LiquidType = LiquidID.Water;
-                            t.LiquidAmount = 255;
-                        }
-                    }
-                }
-            }
-
-            // 6. Сглаживаем ступеньки в 45°-склоны (как в пустыне)
-            for (int i = 1; i < width - 1; i++)
-            {
-                if (protectedCol[i])
-                    continue;
-
-                int x = leftX + i;
-                int y = targetY[i];
-                Tile.SmoothSlope(x, y, applyToNeighbors: false);
-            }
-        }
-
-        private static int FindSurfaceY(int x)
-        {
-            int maxScan = Math.Min(Main.maxTilesY - 120, (int)Main.worldSurface + 60);
-            for (int y = 45; y < maxScan; y++)
-            {
-                Tile t = Main.tile[x, y];
-                if (t.HasTile && Main.tileSolid[t.TileType] && !Main.tileSolidTop[t.TileType])
-                    return y;
-            }
-            return (int)Main.worldSurface;
-        }
-
         private static bool IsProtectedTile(ushort type)
         {
             return Main.tileDungeon[type]
@@ -575,22 +408,6 @@ namespace gegwdwdw.Common.Systems
                 || TileID.Sets.BasicChest[type]
                 || type == TileID.DemonAltar
                 || type == TileID.ShadowOrbs;
-        }
-
-        private static bool IsProtectedColumn(int x, int surfaceY)
-        {
-            int fromY = Math.Max(40, surfaceY - 25);
-            int toY = Math.Min(Main.maxTilesY - 100, surfaceY + 25);
-
-            for (int y = fromY; y <= toY; y++)
-            {
-                Tile t = Main.tile[x, y];
-                if (Main.wallDungeon[t.WallType])
-                    return true;
-                if (t.HasTile && IsProtectedTile(t.TileType))
-                    return true;
-            }
-            return false;
         }
 
         private static bool CanGrowAshenTree(int centerX, int groundY, ushort grassType, ushort soilType)
@@ -601,6 +418,10 @@ namespace gegwdwdw.Common.Systems
                 Tile above = Main.tile[centerX + dx, groundY - 1];
 
                 if (!ground.HasTile || (ground.TileType != grassType && ground.TileType != soilType))
+                    return false;
+                // Reject sloped/half-block supports instead of flattening them,
+                // even if the subsequent GrowTree attempt would fail.
+                if (ground.Slope != SlopeType.Solid || ground.IsHalfBlock)
                     return false;
                 if (ground.LiquidAmount > 0 || above.LiquidAmount > 0)
                     return false;
