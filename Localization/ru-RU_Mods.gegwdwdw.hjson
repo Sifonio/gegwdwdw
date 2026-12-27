@@ -1,5 +1,4 @@
 Items: {
-<<<<<<< HEAD
 	SpiritSlime: {
 		DisplayName: Духовная слизь
 		Tooltip: ""
@@ -10,9 +9,7 @@ Items: {
 		Tooltip: ""
 	}
 
-=======
 	// Блоки и ресурсы пепельного биома
->>>>>>> 80cc45fba511c7e7f418f8752644d40635aa914d
 	AshenSoilItem: {
 		Tooltip: ""
 		DisplayName: Пепельная земля
