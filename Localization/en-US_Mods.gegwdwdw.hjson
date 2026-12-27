@@ -77,9 +77,19 @@ Items: {
 		DisplayName: Ashen Wood Item
 		Tooltip: ""
 	}
+
+	CrackedMask: {
+		DisplayName: Cracked Mask
+		Tooltip: ""
+	}
 }
 
 "Keybinds.Toggle Cheat Panel.DisplayName": Toggle  Cheat  Panel
+// Босс и его миньоны
+NPCs: {
+	ChoirOfWhispers.DisplayName: Choir Of Whispers
+	EchoOfChoir.DisplayName: Echo Of Choir
+}
 
 Biomes: {
 	AshenBiome: {
