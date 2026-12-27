@@ -1,4 +1,38 @@
+Projectiles: {
+	HeldClot.DisplayName: Поглощающий дух
+	SlimeStrike.DisplayName: Призрачный удар
+	AirFissure.DisplayName: Разлом ветра
+}
+
 Items: {
+	WindRend: {
+		DisplayName: Разрыв ветра
+		Tooltip:
+			'''
+			Режет по горизонтали перед собой, чередуя направления.
+			Каждый взмах выпускает три вихря в сторону курсора.
+			'''
+	}
+
+	DevouringClot: {
+		DisplayName: Поглощающий сгусток
+		Tooltip:
+			'''
+			Удерживай атаку, чтобы надуть духа.
+			Он плавно покачивается и наносит урон, пока ты держишь кнопку.
+			'''
+	}
+
+	SpiritRapier: {
+		DisplayName: Рапира
+		Tooltip:
+			'''
+			Два встречных разреза и двойной росчерк с шестью призрачными клинками.
+			Попадание по врагу сокращает откат режима духа на {0:0.##} с.
+			В форме духа рапира восстанавливает здоровье в размере {1:0.##}% от нанесённого урона.
+			'''
+	}
+
 	SpiritSlime: {
 		DisplayName: Духовная слизь
 		Tooltip: ""
@@ -9,58 +43,47 @@ Items: {
 		Tooltip: ""
 	}
 
-	// Блоки и ресурсы пепельного биома
 	AshenSoilItem: {
-		Tooltip: ""
-		DisplayName: Пепельная земля
+		// Tooltip: ""
+		// DisplayName: Ashen Soil Item
 	}
 
 	AshenStoneItem: {
-		Tooltip: ""
-		DisplayName: Пепельный камень
+		// Tooltip: ""
+		// DisplayName: Ashen Stone Item
 	}
 
 	AshenGrassItem: {
-		Tooltip: ""
-		DisplayName: Пепельная трава
+		// Tooltip: ""
+		// DisplayName: Ashen Grass Item
 	}
 
 	AshenSoilWallItem: {
-		DisplayName: Стена из пепельной земли
-		Tooltip: ""
+		// DisplayName: Ashen Soil Wall Item
+		// Tooltip: ""
 	}
 
 	AshenStoneWallItem: {
-		DisplayName: Стена из пепельного камня
-		Tooltip: ""
+		// DisplayName: Ashen Stone Wall Item
+		// Tooltip: ""
 	}
 
 	AshenLeafItem: {
-		Tooltip: ""
-		DisplayName: Пепельная листва
+		// DisplayName: Ashen Leaf Item
+		// Tooltip: ""
 	}
 
 	AshenWoodItem: {
-		Tooltip: ""
-		DisplayName: Пепельная древесина
-	}
-
-	// Предмет призыва босса
-	DampLump: {
+		// DisplayName: Ashen Wood Item
+		// Tooltip: ""
 	}
 }
 
-// Босс и его миньоны
-NPCs: {
-}
+// "Keybinds.Toggle Cheat Panel.DisplayName": Toggle  Cheat  Panel
 
-// Горячие клавиши
-"Keybinds.Toggle Cheat Panel.DisplayName": Открыть чит-панель
-
-// Биомы
 Biomes: {
 	AshenBiome: {
-		DisplayName: Пепельный биом
-		TownNPCDialogueName: Пепельный биом
+		// DisplayName: Ashen Biome
+		// TownNPCDialogueName: the Ashen Biome
 	}
 }

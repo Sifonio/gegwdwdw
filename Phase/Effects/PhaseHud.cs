@@ -64,7 +64,8 @@ public sealed class PhaseHud : ModSystem
             || Main.LocalPlayer.ghost) return true;
         var phase = Main.LocalPlayer.GetModPlayer<PhasePlayer>();
         PhaseClock clock = phase.Clock;
-        if (clock.Ready && phase.EquippedDuration <= 0) return true;
+        // Без комплекта скрываем шкалу. Сам откат продолжает идти при смене брони.
+        if (phase.EquippedDuration <= 0) return true;
 
         // Слой UI уже перевёл размеры экрана в единицы интерфейса. Делить их повторно нельзя.
         Point pos = SpiritMeter.Position(Main.screenWidth, Main.mapStyle == 1 ? Main.MapScale : 1f);

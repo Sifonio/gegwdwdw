@@ -1,4 +1,38 @@
+Projectiles: {
+	HeldClot.DisplayName: Devouring Spirit
+	SlimeStrike.DisplayName: Spectral Strike
+	AirFissure.DisplayName: Wind Rift
+}
+
 Items: {
+	WindRend: {
+		DisplayName: Wind Rend
+		Tooltip:
+			'''
+			Sweeps from side to side in front of you.
+			Each slash sends three wind rifts toward the cursor.
+			'''
+	}
+
+	DevouringClot: {
+		DisplayName: Devouring Clot
+		Tooltip:
+			'''
+			Hold to inflate a spirit.
+			It sways gently and deals damage until you release the button.
+			'''
+	}
+
+	SpiritRapier: {
+		DisplayName: Rapier
+		Tooltip:
+			'''
+			Two sweeping cuts lead into a double flourish with six phantom blades.
+			Each hit on an enemy reduces the cooldown of Spirit Mode by {0:0.##} s.
+			While Spirit Mode is active, the rapier restores {1:0.##}% of damage dealt as health.
+			'''
+	}
+
 	SpiritSlime: {
 		DisplayName: Spirit Slime
 		Tooltip: ""
@@ -9,55 +43,44 @@ Items: {
 		Tooltip: ""
 	}
 
-	// Блоки и ресурсы пепельного биома
 	AshenSoilItem: {
 		Tooltip: ""
-		DisplayName: Ashen Soil
+		DisplayName: Ashen Soil Item
 	}
 
 	AshenStoneItem: {
 		Tooltip: ""
-		DisplayName: Ashen Stone
+		DisplayName: Ashen Stone Item
 	}
 
 	AshenGrassItem: {
 		Tooltip: ""
-		DisplayName: Ashen Grass
+		DisplayName: Ashen Grass Item
 	}
 
 	AshenSoilWallItem: {
-		DisplayName: Ashen Soil Wall
+		DisplayName: Ashen Soil Wall Item
 		Tooltip: ""
 	}
 
 	AshenStoneWallItem: {
-		DisplayName: Ashen Stone Wall
+		DisplayName: Ashen Stone Wall Item
 		Tooltip: ""
 	}
 
 	AshenLeafItem: {
+		DisplayName: Ashen Leaf Item
 		Tooltip: ""
-		DisplayName: Ashen Leaf
 	}
 
 	AshenWoodItem: {
+		DisplayName: Ashen Wood Item
 		Tooltip: ""
-		DisplayName: Ashen Wood
-	}
-
-	// Предмет призыва босса
-	DampLump: {
 	}
 }
 
-// Босс и его миньоны
-NPCs: {
-}
+"Keybinds.Toggle Cheat Panel.DisplayName": Toggle  Cheat  Panel
 
-// Горячие клавиши
-"Keybinds.Toggle Cheat Panel.DisplayName": Toggle Cheat Panel
-
-// Биомы
 Biomes: {
 	AshenBiome: {
 		DisplayName: Ashen Biome

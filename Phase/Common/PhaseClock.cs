@@ -46,6 +46,16 @@ public sealed class PhaseClock
         else if (CooldownLeft > 0) CooldownLeft--;
     }
 
+    // Рапира сокращает только уже начавшийся откат. Во время действия
+    // режима и после восстановления удары не меняют таймеры.
+    internal bool ApplyRapierHit()
+    {
+        if (Active || CooldownLeft <= 0) return false;
+        // Если осталось меньше одного бонуса, режим сразу становится доступен.
+        CooldownLeft = Math.Max(0, CooldownLeft - SlimeArms.SlimeTuning.ReduceTicks);
+        return true;
+    }
+
     // При входе в мир не восстанавливаем активную фазу из сохранения.
     public void RestoreCooldown(int left)
     {

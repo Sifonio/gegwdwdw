@@ -22,11 +22,11 @@ public sealed class PhaseConfig : ModConfig
     [DefaultValue(2f), Range(.25f, 30f), Increment(.25f)]
     public float PaleEchoSeconds = 2f;
 
-    // Автоматически учитывать остальные комплекты с текстом бонуса.
+    // Автоматический расчёт только для других полных комплектов этого мода.
     [DefaultValue(true)]
     public bool OtherSets = true;
 
-    // Список индивидуальных настроек для троек предметов.
+    // Меняет только длительность. Принадлежность комплекта проверяет PhaseRules.
     public List<PhaseSetRule> ArmorTimes = new();
 
     // При сохранении настроек переводим секунды отката в тики для следующих активаций.

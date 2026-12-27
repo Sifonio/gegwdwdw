@@ -18,7 +18,8 @@ public sealed class SpiritModeTooltip : GlobalItem
 
         TooltipLine bonus = tooltips[index];
         Player player = Main.LocalPlayer;
-        if (player.GetModPlayer<PhasePlayer>().EquippedDuration > 0)
+        // Подсветка режима относится только к предметам нашего мода.
+        if (item.ModItem?.Mod == Mod && player.GetModPlayer<PhasePlayer>().EquippedDuration > 0)
             bonus.OverrideColor = Color.Yellow;
 
         // Если перевод капюшона отсутствует, игра выводит его ключ как текст.

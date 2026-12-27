@@ -48,6 +48,14 @@ public static class PhaseNetwork
             return true;
         }
 
+        // Клиент передаёт номера взмаха и цели. Бонус вычисляется на сервере.
+        if (kind == SlimeArms.RapierHit.PacketId)
+        {
+            if (Main.netMode == NetmodeID.Server)
+                SlimeArms.RapierHit.Receive(whoAmI, reader.ReadInt32(), reader.ReadInt32());
+            return true;
+        }
+
         // Коды вне диапазона нашей системы оставляем без обработки.
         if (kind != Snapshot) return false;
         // Изменять таймеры сетевым пакетом может только сервер.

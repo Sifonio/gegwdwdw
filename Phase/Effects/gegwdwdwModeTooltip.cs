@@ -11,7 +11,8 @@ public sealed class gegwdwdweTooltip : GlobalItem
 {
     public override void ModifyTooltips(Item item, List<TooltipLine> tooltips)
     {
-        // Пропускаем предметы вне комплекта и комплекты без режима духа.
+        // Не перекрашиваем бонус ванильной брони или предметов других модов.
+        if (item.ModItem?.Mod != Mod) return;
         if (item.headSlot < 0 && item.bodySlot < 0 && item.legSlot < 0) return;
         if (Main.LocalPlayer.GetModPlayer<PhasePlayer>().EquippedDuration <= 0) return;
 

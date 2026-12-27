@@ -30,13 +30,13 @@ Mods: {
 				}
 
 				OtherSets: {
-					Label: Automatically detect other full sets
-					Tooltip: For full sets with a set bonus, duration scales with armor defense. Explicit overrides always apply.
+					Label: Spirit Mode for other sets from this mod
+					Tooltip: For other complete sets from this mod, duration scales with the defense of all three pieces.
 				}
 
 				ArmorTimes: {
 					Label: Duration overrides by armor set
-					Tooltip: Press plus, select all three pieces and set the duration. First match wins.
+					Tooltip: Choose all three pieces of a set from this mod and set its duration. Vanilla armor and armor from other mods cannot grant Spirit Mode.
 				}
 			}
 

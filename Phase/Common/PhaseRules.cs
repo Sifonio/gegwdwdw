@@ -2,6 +2,7 @@ using System;
 using Microsoft.Xna.Framework.Input;
 using Terraria;
 using Terraria.ModLoader;
+using gegwdwdw.Content.Items.Armor;
 
 namespace gegwdwdw;
 
@@ -45,23 +46,33 @@ public sealed class PhaseRules : ModSystem
         GlobalCooldownTicks = 20 * 60;
     }
 
-    // Распознаём один и тот же комплект в отдельном моде брони и во встроенном варианте.
-    private static bool PaleEcho(Player p)
+    // Проверяем только боевые слоты. У ванильной вещи нет ModItem, а у вещи
+    // другого мода свой владелец, даже если внутренние имена совпадают.
+    internal static bool IsModSet(Player p)
     {
-        ModItem h = p.armor[0].ModItem, b = p.armor[1].ModItem, l = p.armor[2].ModItem;
-        return h?.Name == "EchoHood" && b?.Name == "EchoMantle" && l?.Name == "EchoGreaves"
-            && h.Mod == b.Mod && h.Mod == l.Mod && (h.Mod.Name == "PaleEcho" || h.Mod.Name == "gegwdwdw");
+        Item head = p.armor[0], body = p.armor[1], legs = p.armor[2];
+        if (head.IsAir || body.IsAir || legs.IsAir) return false;
+        Mod owner = ModContent.GetInstance<PhaseRules>().Mod;
+        if (head.ModItem?.Mod != owner || body.ModItem?.Mod != owner || legs.ModItem?.Mod != owner)
+            return false;
+
+        // Состав задаёт сама броня через IsArmorSet. Например, капюшон Эха
+        // требует накидку и поножи Эха. Текст подсказки на результат не влияет.
+        return head.ModItem.IsArmorSet(head, body, legs)
+            || body.ModItem.IsArmorSet(head, body, legs)
+            || legs.ModItem.IsArmorSet(head, body, legs);
     }
 
     // Одна игровая секунда равна 60 тикам. Защищаем таймер от некорректного значения.
     private static int ToTicks(float seconds) =>
         float.IsFinite(seconds) ? (int)MathF.Round(Math.Clamp(seconds, .25f, 30f) * 60f) : 120;
 
-    // Вызывать после UpdateArmorSets. В этот момент setBonus относится к надетым вещам.
+    // Сначала проверяем право на режим. Старые записи ArmorTimes могут
+    // менять длительность подходящего сета, но не открывают режим чужой броне.
     public static int DurationTicks(Player p)
     {
+        if (!IsModSet(p)) return 0;
         PhaseArmor set = PhaseArmor.WornBy(p);
-        if (!set.Complete || p.armor[0].IsAir || p.armor[1].IsAir || p.armor[2].IsAir) return 0;
         var config = ModContent.GetInstance<PhaseConfig>();
         // Приоритет длительности — точное правило, затем Pale Echo, затем автоматический расчёт.
         if (config.ArmorTimes != null)
@@ -69,8 +80,10 @@ public sealed class PhaseRules : ModSystem
                 if (r?.Head?.Type == set.Head && r.Body?.Type == set.Body && r.Legs?.Type == set.Legs)
                     return ToTicks(r.Seconds);
 
-        if (PaleEcho(p)) return ToTicks(config.PaleEchoSeconds);
-        if (!config.OtherSets || string.IsNullOrWhiteSpace(p.setBonus)) return 0;
+        // Только встроенный комплект Эха получает свою базовую длительность.
+        if (p.armor[0].ModItem is EchoHood && p.armor[1].ModItem is EchoMantle
+            && p.armor[2].ModItem is EchoGreaves) return ToTicks(config.PaleEchoSeconds);
+        if (!config.OtherSets) return 0;
 
         // Автобаланс по защите только трёх вещей. Аксессуары и баффы время не меняют.
         int defense = p.armor[0].defense + p.armor[1].defense + p.armor[2].defense;

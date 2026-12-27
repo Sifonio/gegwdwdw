@@ -18,9 +18,15 @@ public sealed class PhasePlayer : ModPlayer
     // Личный таймер. EquippedDuration показывает доступное время в тиках для текущей брони.
     public PhaseClock Clock { get; private set; }
     public int EquippedDuration { get; private set; }
+    // Свою смену брони учитываем сразу. Для удалённых игроков ждём решения
+    // сервера, так как их экипировка и таймер могут прийти в разных пакетах.
+    private bool ChecksArmor => Main.netMode != NetmodeID.MultiplayerClient || Player.whoAmI == Main.myPlayer;
     // Нажатие ждёт проверки экипировки. protectedLife запоминает здоровье во время фазы.
     private bool requested;
     private int protectedLife;
+    // Доля единицы здоровья от прошлых попаданий в текущей форме духа.
+    // У каждого игрока свой остаток. Тип decimal сохраняет точные доли.
+    private decimal rapierHealRemainder;
     // Остаток вспышки, её направление и координаты нужны только для графики.
     internal int BurstLeft { get; private set; }
     internal bool Entering { get; private set; }
@@ -34,6 +40,9 @@ public sealed class PhasePlayer : ModPlayer
     {
         if (Player.whoAmI != Main.myPlayer || Player.dead || Player.ghost || !Clock.Ready
             || PhaseRules.ActivateKey?.JustPressed != true) return;
+        // Без полного сета нашего мода даже не отправляем запрос на активацию.
+        // Сервер повторно проверяет броню в PostUpdateEquips.
+        if (!PhaseRules.IsModSet(Player)) return;
         if (Main.netMode == NetmodeID.MultiplayerClient)
             PhaseNetwork.SendRequest(Mod);
         else QueueRequest();
@@ -57,8 +66,7 @@ public sealed class PhasePlayer : ModPlayer
             EquippedDuration = 0;
             Clock.Stop();
         }
-        else if (Clock.Active && Main.netMode != NetmodeID.MultiplayerClient
-            && PhaseArmor.WornBy(Player) != Clock.Armor)
+        else if (Clock.Active && ChecksArmor && PhaseArmor.WornBy(Player) != Clock.Armor)
             Clock.Stop();
 
         if (wasActive && !Clock.Active) Transition(false);
@@ -68,7 +76,7 @@ public sealed class PhasePlayer : ModPlayer
     public override void PostUpdateEquips()
     {
         EquippedDuration = PhaseRules.DurationTicks(Player);
-        if (Clock.Active && Main.netMode != NetmodeID.MultiplayerClient
+        if (Clock.Active && ChecksArmor
             && (EquippedDuration == 0 || PhaseArmor.WornBy(Player) != Clock.Armor))
         {
             Clock.Stop();
@@ -142,6 +150,26 @@ public sealed class PhasePlayer : ModPlayer
         Player.lifeRegenCount = Math.Max(0, Player.lifeRegenCount);
     }
 
+    // Вампиризм рапиры действует только у владельца в активной форме духа.
+    // Учитываем запрет вампиризма от Лунного лорда и снятие комплекта брони.
+    internal void HealFromRapier(int damageDone)
+    {
+        if (!Clock.Active || EquippedDuration <= 0 || Player.whoAmI != Main.myPlayer
+            || !Player.active || Player.dead || Player.ghost || Player.moonLeech || damageDone <= 0)
+            return;
+
+        // Два удара по 10 урона при 5% вернут 1 HP. Излишки сверх максимума
+        // не сохраняем. Само лечение и зелёную цифру показывает игра.
+        int missing = Math.Max(0, Player.statLifeMax2 - Player.statLife);
+        decimal total = rapierHealRemainder + damageDone * SlimeArms.SlimeTuning.RapierLifeSteal;
+        total = Math.Clamp(total, 0m, (decimal)missing);
+        int amount = (int)total;
+        rapierHealRemainder = total - amount;
+        if (amount <= 0) return;
+        Player.Heal(amount);
+        protectedLife = Math.Max(protectedLife, Player.statLife);
+    }
+
     // Некоторые эффекты меняют здоровье напрямую, минуя обычные удары.
     private void ProtectLife()
     {
@@ -187,6 +215,8 @@ public sealed class PhasePlayer : ModPlayer
     // Единая точка входа и выхода. Здесь запускаются вспышка, звук и отправка состояния.
     private void Transition(bool entering)
     {
+        // Не переносим дробное лечение между активациями формы.
+        rapierHealRemainder = 0m;
         if (entering)
         {
             protectedLife = Math.Max(1, Player.statLife);
@@ -220,6 +250,9 @@ public sealed class PhasePlayer : ModPlayer
     {
         bool wasActive = Clock.Active;
         Clock.Read(reader);
+        // Запоздалое подтверждение старого сета не возвращает форму после переодевания.
+        if (Clock.Active && ChecksArmor && PhaseArmor.WornBy(Player) != Clock.Armor)
+            Clock.Stop();
         if (Clock.Active != wasActive) Transition(Clock.Active);
     }
 
