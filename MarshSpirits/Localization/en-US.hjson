@@ -9,9 +9,15 @@ Mods: {
 			NameStealer.DisplayName: Collector of Names
 			MarshGuide.DisplayName: Marsh Firefly
 			VowMark.DisplayName: Weak Point
+			WanderingClot.DisplayName: Wandering Clot
+			WanderingSpirit.DisplayName: Wandering Spirit
 		}
 
-		Projectiles.MarshStrike.DisplayName: Marsh Spirit Strike
+		Projectiles: {
+			MarshStrike.DisplayName: Marsh Spirit Strike
+			MistPuddleProjectile.DisplayName: Mist Puddle Projectile
+			SpectralFaceProjectile.DisplayName: Spectral Face Projectile
+		}
 
 		MarshLore: {
 			Mossling: A bold leap always ends the same way. Watch for two little heels poking out of the moss.

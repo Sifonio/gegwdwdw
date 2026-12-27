@@ -102,6 +102,11 @@ Mods: {
 				DisplayName: Ashen Wood Lantern
 				Tooltip: Can be toggled with wire
 			}
+
+			DampLump: {
+				DisplayName: Damp Lump
+				Tooltip: ""
+			}
 		}
 	}
 }

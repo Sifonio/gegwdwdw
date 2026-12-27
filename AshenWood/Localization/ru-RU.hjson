@@ -102,6 +102,11 @@ Mods: {
 				DisplayName: Фонарь из пепельной древесины
 				Tooltip: Можно включать и выключать проводом
 			}
+
+			DampLump: {
+				// DisplayName: Damp Lump
+				// Tooltip: ""
+			}
 		}
 	}
 }

@@ -9,9 +9,15 @@ Mods: {
 			NameStealer.DisplayName: Собиратель имён
 			MarshGuide.DisplayName: Болотный светляк
 			VowMark.DisplayName: Уязвимое место
+			// WanderingClot.DisplayName: Wandering Clot
+			// WanderingSpirit.DisplayName: Wandering Spirit
 		}
 
-		Projectiles.MarshStrike.DisplayName: Удар болотного духа
+		Projectiles: {
+			MarshStrike.DisplayName: Удар болотного духа
+			// MistPuddleProjectile.DisplayName: Mist Puddle Projectile
+			// SpectralFaceProjectile.DisplayName: Spectral Face Projectile
+		}
 
 		MarshLore: {
 			Mossling: Храбрый прыжок всегда заканчивается одинаково. Пока пятки торчат из мха, хозяин беззащитен.
