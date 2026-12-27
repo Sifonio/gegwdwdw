@@ -11,7 +11,7 @@ namespace gegwdwdw.MarshSpirits;
 // Проверяем именно код, который запущен сейчас. Команда не меняет мир.
 public sealed class MarshVersion : ModCommand
 {
-    internal const string Build = "Marsh Spirits V6";
+    internal const string Build = "Marsh Spirits V7";
     public override string Command => "marshversion";
     public override CommandType Type => CommandType.Chat;
     public override string Description => "Версия модуля болотных духов";

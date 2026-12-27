@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -12,7 +13,8 @@ namespace gegwdwdw.MarshSpirits;
 
 // Состояние мира, маршрут светляка и появление духов.
 // Внизу файла класс Shore ищет землю, воду и свободное место.
-// Чтобы настроить естественное появление, открой Shore.Spawn.
+// Внизу файла ищи Shore.Spawn для условий и AshenSpawnPool для доли духов среди врагов.
+// ChoirDown сохранён для совместимости миров. Плакальщик проверяет победу над Глазом Ктулху.
 
 // Все координаты маршрута в тайлах. Фон AshenSky движется с параллаксом,
 // поэтому его арка сама по себе не даёт неподвижной точки в мире.
@@ -311,43 +313,88 @@ internal static class Shore
         return true;
     }
 
-    // Числа ниже задают относительный вес в общем списке появления NPC биома.
+    // Общие правила действуют и при выборе вида, и при настройке доли ванильных NPC.
+    // Берём игрока текущей попытки спавна. На сервере у каждого свой биом.
+    internal static bool CanSpawnHere(NPCSpawnInfo info) =>
+        !info.PlayerSafe && !info.PlayerInTown && !info.Invasion && !info.Sky &&
+        info.Player.InModBiome<AshenBiome>() && info.SpawnTileY <= Main.worldSurface + 32 &&
+        WorldGen.InWorld(info.SpawnTileX, info.SpawnTileY, 30);
+
+    // SpawnChance из SpiritMob.cs вызывает этот метод для каждого из шести видов.
+    // Ноль исключает вид из выбора. Положительные веса делят между духами их общую долю.
     internal static float Spawn(SpiritMob mob, NPCSpawnInfo info)
     {
-        if (info.PlayerSafe || info.PlayerInTown || info.Invasion || info.Sky ||
-            !info.Player.InModBiome<AshenBiome>() || info.SpawnTileY > Main.worldSurface + 32)
+        if (!CanSpawnHere(info))
             return 0;
+
         int x = info.SpawnTileX, y = info.SpawnTileY;
-        if (!WorldGen.InWorld(x, y, 30))
-            return 0;
-        int tile = Main.tile[x, y].TileType;
-        // Список блоков поверхности для наземных духов. Водная Омутница проверяется отдельно.
-        bool ash = tile == ModContent.TileType<AshenGrassTile>() || tile == ModContent.TileType<AshenSoilTile>()
-            || tile == ModContent.TileType<AshenStoneTile>();
         var at = new Vector2(x * 16 + 8, y * 16);
-        bool wet = info.Water || Main.tile[x, y - 1].LiquidAmount > 64;
         bool night = !Main.dayTime;
-        if (!ash && !wet)
-            return 0;
+        bool wet = info.Water || Main.tile[x, y - 1].LiquidAmount > 64;
+
+        // Считаем соседей и вокруг игрока, и вокруг точки появления.
         int cap = mob is Glasswing or Mossling ? 2 : 1;
         if (!Space(mob.Type, at, cap) || !Space(mob.Type, info.Player.Center, cap))
             return 0;
 
+        // Омутница появляется в воде или на пепельном берегу в пяти тайлах от воды.
+        int tile = Main.tile[x, y].TileType;
+        bool ash = tile == ModContent.TileType<AshenGrassTile>() || tile == ModContent.TileType<AshenSoilTile>()
+            || tile == ModContent.TileType<AshenStoneTile>();
         if (mob is Undertow)
-            return (night || Main.time >= 50400) && Water(at.X, at.Y, 5, out _) ? .46f : 0;
+            return (wet || ash) && (night || Main.time >= 50400) && Water(at.X, at.Y, 5, out _) ? .46f : 0;
         if (wet)
             return 0;
-        bool open = Free(at - new Vector2(0, 64), 50, 124);
-        // Чем выше число, тем чаще игра выбирает этот вид среди подходящих кандидатов.
+
+        // Для этих трёх духов подходит любой грунт на поверхности биома.
+        // Проверяем только размер тела, чтобы моб не застрял в блоках или потолке.
+        if (mob is Ringer or Glasswing or Mourner)
+        {
+            NPC body = ContentSamples.NpcsByNetId[mob.Type];
+            if (!Free(at - new Vector2(0, body.height / 2f), body.width, body.height))
+                return 0;
+            return mob switch
+            {
+                Ringer when night => .31f,                       // В любую ночь, арка и вода не нужны.
+                Glasswing when Main.hardMode => .32f,            // Весь хардмод, днём и ночью.
+                Mourner when night && NPC.downedBoss1 => .20f,  // Глаз Ктулху уже побеждён в этом мире.
+                _ => 0
+            };
+        }
+
+        // Для Моховика и Собирателя оставляем прежние требования к грунту.
+        if (!ash)
+            return 0;
         return mob switch
         {
             Mossling when !night => Main.hardMode ? .14f : .45f,
-            Ringer when night && ((MarshWorld.Arch != Point.Zero && Vector2.Distance(at, MarshWorld.Arch.ToWorldCoordinates()) < 320)
-              || (open && Water(at.X, at.Y, 15, out _))) => .31f,
-            Mourner when night && open && MarshWorld.ChoirDown => .20f,
-            Glasswing when Main.hardMode && open && Free(at - new Vector2(0, 132), 128, 120) => .32f,
-            NameStealer when night && NPC.downedMechBossAny && open => .19f,
+            NameStealer when night && NPC.downedMechBossAny && Free(at - new Vector2(0, 64), 50, 124) => .19f,
             _ => 0
         };
+    }
+}
+
+// tModLoader сначала собирает веса SpawnChance, затем вызывает EditSpawnPool.
+// Настраиваем соотношение один раз на всю группу, независимо от числа доступных видов.
+public sealed class AshenSpawnPool : GlobalNPC
+{
+    // 9 означает 9 к 1 (90% духов). Для 80% поставь 4, для 95% поставь 19.
+    private const float SpiritsPerVanilla = 9f;
+
+    public override void EditSpawnPool(IDictionary<int, float> pool, NPCSpawnInfo info)
+    {
+        // Ключ 0 — общий выбор обычных NPC Terraria. Если его уже убрали, не возвращаем.
+        if (!Shore.CanSpawnHere(info) || !pool.TryGetValue(0, out float vanilla) || vanilla <= 0f)
+            return;
+
+        float spirits = 0f;
+        foreach (var entry in pool)
+            if (entry.Key >= NPCID.Count && entry.Value > 0f && NPCLoader.GetNPC(entry.Key) is SpiritMob)
+                spirits += entry.Value;
+
+        // Если все виды на лимите или нет подходящего места, сохраняем обычный выбор игры.
+        // Веса других модов не переписываем и пониженный ими вес ванили не увеличиваем.
+        if (spirits > 0f && SpiritsPerVanilla > 0f)
+            pool[0] = Math.Min(vanilla, spirits / SpiritsPerVanilla);
     }
 }
