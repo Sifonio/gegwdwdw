@@ -1,45 +1,56 @@
 Items: {
+	// Блоки и ресурсы пепельного биома
 	AshenSoilItem: {
-		// Tooltip: ""
-		// DisplayName: Ashen Soil Item
+		Tooltip: ""
+		DisplayName: Пепельная земля
 	}
 
 	AshenStoneItem: {
-		// Tooltip: ""
-		// DisplayName: Ashen Stone Item
+		Tooltip: ""
+		DisplayName: Пепельный камень
 	}
 
 	AshenGrassItem: {
-		// Tooltip: ""
-		// DisplayName: Ashen Grass Item
+		Tooltip: ""
+		DisplayName: Пепельная трава
 	}
 
 	AshenSoilWallItem: {
-		// DisplayName: Ashen Soil Wall Item
-		// Tooltip: ""
+		DisplayName: Стена из пепельной земли
+		Tooltip: ""
 	}
 
 	AshenStoneWallItem: {
-		// DisplayName: Ashen Stone Wall Item
-		// Tooltip: ""
+		DisplayName: Стена из пепельного камня
+		Tooltip: ""
 	}
 
 	AshenLeafItem: {
-		// DisplayName: Ashen Leaf Item
-		// Tooltip: ""
+		Tooltip: ""
+		DisplayName: Пепельная листва
 	}
 
 	AshenWoodItem: {
-		// DisplayName: Ashen Wood Item
-		// Tooltip: ""
+		Tooltip: ""
+		DisplayName: Пепельная древесина
+	}
+
+	// Предмет призыва босса
+	DampLump: {
 	}
 }
 
-// "Keybinds.Toggle Cheat Panel.DisplayName": Toggle  Cheat  Panel
+// Босс и его миньоны
+NPCs: {
+}
 
+// Горячие клавиши
+"Keybinds.Toggle Cheat Panel.DisplayName": Открыть чит-панель
+
+// Биомы
 Biomes: {
 	AshenBiome: {
-		// DisplayName: Ashen Biome
-		// TownNPCDialogueName: the Ashen Biome
+		DisplayName: Пепельный биом
+		TownNPCDialogueName: Пепельный биом
 	}
 }

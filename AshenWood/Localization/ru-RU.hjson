@@ -104,8 +104,12 @@ Mods: {
 			}
 
 			DampLump: {
-				// DisplayName: Damp Lump
-				// Tooltip: ""
+				DisplayName: Сырой комок
+				Tooltip:
+					'''
+					Призывает Блуждающего Сгустка
+					'Изнутри доносится еле слышный шёпот'
+					'''
 			}
 		}
 	}

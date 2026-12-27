@@ -9,8 +9,8 @@ Mods: {
 			NameStealer.DisplayName: Собиратель имён
 			MarshGuide.DisplayName: Болотный светляк
 			VowMark.DisplayName: Уязвимое место
-			// WanderingClot.DisplayName: Wandering Clot
-			// WanderingSpirit.DisplayName: Wandering Spirit
+			WanderingClot.DisplayName: Блуждающий Сгусток
+			WanderingSpirit.DisplayName: Блуждающий дух
 		}
 
 		Projectiles: {
