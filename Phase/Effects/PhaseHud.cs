@@ -14,6 +14,7 @@ public sealed class PhaseHud : ModSystem
     private SpiritMeter meter;
     private readonly MeterPulse pulse = new();
 
+    // Вставляем индикатор фазы в список слоёв интерфейса Terraria.
     public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers)
     {
         // Подсказки предметов всегда остаются поверх шкалы.
@@ -33,11 +34,13 @@ public sealed class PhaseHud : ModSystem
             return;
         }
         var c = player.GetModPlayer<PhasePlayer>().Clock;
-        pulse.Tick(c.Active, c.Ready);
+        pulse.Tick(c.Active, c.Ready && !player.GetModPlayer<PendulumPlayer>().Active);
     }
 
+    // Сбрасываем состояние индикатора, чтобы вспышки не переходили между мирами.
     public override void OnWorldUnload() => pulse.Reset();
 
+    // Освобождаем графические ресурсы индикатора при выгрузке мода.
     public override void Unload()
     {
         // Освобождаем собственные текстуры на графическом потоке при перезагрузке мода.
@@ -46,6 +49,7 @@ public sealed class PhaseHud : ModSystem
         if (old != null) Main.QueueMainThreadAction(old.Dispose);
     }
 
+    // Переводим оставшееся время фазы или перезарядки в высоту заполнения шкалы.
     internal static int FilledPixels(PhaseClock c) =>
         SpiritMeter.FilledPixels(c.Active, c.ActiveLeft, c.Duration, c.CooldownLeft, c.Cooldown);
 
@@ -58,30 +62,41 @@ public sealed class PhaseHud : ModSystem
         return mouseX >= x - halfWidth && mouseX < x + halfWidth;
     }
 
+    // Берём часы локального игрока, вычисляем положение шкалы и выводим нужную фазу анимации.
     private bool Draw()
     {
         if (Main.gameMenu || Main.hideUI || Main.mapFullscreen || Main.LocalPlayer.dead
             || Main.LocalPlayer.ghost) return true;
         var phase = Main.LocalPlayer.GetModPlayer<PhasePlayer>();
         PhaseClock clock = phase.Clock;
-        // Без комплекта скрываем шкалу. Сам откат продолжает идти при смене брони.
-        if (phase.EquippedDuration <= 0) return true;
 
         // Слой UI уже перевёл размеры экрана в единицы интерфейса. Делить их повторно нельзя.
         Point pos = SpiritMeter.Position(Main.screenWidth, Main.mapStyle == 1 ? Main.MapScale : 1f);
+        // У маятника собственное условие показа. Полный комплект брони для него не нужен.
+        HourArt.DrawHud(Main.spriteBatch, Main.LocalPlayer, pos);
+        if (phase.EquippedDuration <= 0) return true;
         int x = pos.X, y = pos.Y;
         var batch = Main.spriteBatch;
         meter ??= new SpiritMeter(batch.GraphicsDevice);
-        meter.Paint(batch, x, y, FilledPixels(clock), clock.Active, clock.Ready, pulse);
+        // Во время расплаты фаза недоступна даже при полном заряде.
+        bool locked = Main.LocalPlayer.GetModPlayer<PendulumPlayer>().Active;
+        meter.Paint(batch, x, y, FilledPixels(clock), clock.Active, clock.Ready && !locked, pulse);
 
         // Название видно только под курсором. Таймер ниже работает независимо.
         if (IsHovered(x, y, Main.mouseX, Main.mouseY))
         {
-            string key = clock.Active ? "Active" : clock.Ready ? "Ready" : "Cooling";
-            string text = Language.GetTextValue($"Mods.{Mod.Name}.Phase.{key}");
-            Color title = clock.Active ? new Color(255, 225, 167)
-                : clock.Ready ? new Color(172, 255, 238) : new Color(227, 219, 255);
-            Utils.DrawBorderString(batch, text, new Vector2(x - 27, y - 10), title, .84f, 1f, .5f);
+            if (locked)
+            {
+                Terraria.ModLoader.UI.UICommon.TooltipMouseText(PendulumRules.Text("SpiritLock"));
+            }
+            else
+            {
+                string key = clock.Active ? "Active" : clock.Ready ? "Ready" : "Cooling";
+                string text = Language.GetTextValue($"Mods.{Mod.Name}.Phase.{key}");
+                Color title = clock.Active ? new Color(255, 225, 167)
+                    : clock.Ready ? new Color(172, 255, 238) : new Color(227, 219, 255);
+                Utils.DrawBorderString(batch, text, new Vector2(x - 27, y - 10), title, .84f, 1f, .5f);
+            }
         }
 
         // Отсчёт до десятых долей секунды. Не показываем ноль до полной готовности.

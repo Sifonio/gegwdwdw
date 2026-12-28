@@ -74,7 +74,9 @@ public abstract class SpiritMob : ModNPC
         NPC.DeathSound = SoundID.NPCDeath6;
         SpawnModBiomes = new[] { ModContent.GetInstance<AshenBiome>().Type };
     }
-    public override bool PreKill() => false; // Без монет и таблиц добычи.
+    // Разрешаем стандартный вызов таблиц добычи. В Hunters.cs у Плакальщика
+    // остаётся отдельный бросок Осколка Тени. Монеты отключены через NPC.value.
+    public override void ModifyNPCLoot(NPCLoot npcLoot) => MarshLoot.Register(this, npcLoot);
     public override float SpawnChance(NPCSpawnInfo spawnInfo) => Shore.Spawn(this, spawnInfo);
     public override void SetBestiary(BestiaryDatabase db, BestiaryEntry entry) =>
         entry.Info.Add(new FlavorTextBestiaryInfoElement($"Mods.{Mod.Name}.MarshLore.{Name}"));

@@ -1,0 +1,337 @@
+Mods: {
+	gegwdwdw: {
+		Keybinds.HourOfReckoning.DisplayName: Hour of Reckoning (Pendulum)
+
+		Hour: {
+			Title: Hour of Reckoning [{0}]
+			Summary: All classes • ×{0} damage against enemies, 0 defense for {1}s. Cooldown {2}s.
+			Risk: Unequipping ends the bonus early. Defense stays at zero until the timer ends.
+			WaveOnly: The shockwave requires Spirit damage. Hour of Reckoning works with any class.
+			Price: Zero defense. Damage against enemies is multiplied by {0}.
+			Forfeit: Damage bonus lost. Defense stays at zero until the timer ends.
+			Running: "{0}s of bonus damage left"
+			Lost: "{0}s without defense"
+			Rest: Cooldown • {0}s left
+			Ready: Ready
+			Blocked: Unavailable in Spirit Mode
+			SpiritLock: Spirit Mode is locked until the price expires
+		}
+
+		NightFind.Graves: Only while the player is in a Graveyard
+
+		RelicInfo: {
+			Active: Active
+			Suppressed: Inactive. Replaced by {0}
+			Vanity: Vanity slots only change appearance
+			Equip: Equip in a functional accessory slot for bonuses
+			Hold: Use a weapon that deals Spirit damage
+			Armor: Spirit Mode requires a compatible full armor set
+			Ready: Ready
+			Seconds: "{0} s left"
+			Pulse: Wisp • {0} of {1}
+			Glass: Shards • {0}
+			Book: Marks on last target • {0} of 3
+			Crossout: Ink stroke • {0}
+			Bell: Shockwave • {0}
+			Judgment: Seven Witnesses • {0} of 7
+			Court: Seven Witnesses • {0}
+			Phase: Spirit Mode • {0}
+			Inside: In Spirit Mode • {0}
+			Power: Exit bonus • {0}
+			Echo: Spirit damage increased by {0}% after leaving Spirit Mode
+			Dive: Landing slam • {0}
+			Shift: Hold Shift for details
+			Damage:
+				'''
+				Effects use damage before critical hits and defense.
+				Extra attacks cannot build charges.
+				'''
+			Crown:
+				'''
+				Every fourth hit fires a 30% wisp with a 0.75 s cooldown.
+				Crits deal 10% more damage and fire 3 shards for 20% each every 1.5 s.
+				Hits apply one mark, crits apply two. Up to 3 marks grant 3% each.
+				Marks last 4 s and are not consumed by the Crown.
+				Replaces the Heart, Eye and Ledger branches.
+				'''
+			Clock:
+				'''
+				The shockwave hits all enemies within 5 tiles.
+				Hitting an enemy refunds 0.5 s once every 0.75 s.
+				Maximum 3 s per exit. Training dummies grant no refund.
+				Replaces the Veil and Bell branches.
+				'''
+			Landing:
+				'''
+				Fall at least 7 pixels per tick over a drop longer than 18 tiles.
+				Hold Down until landing for 260 base damage within 8 tiles.
+				Cooldown 6 s.
+				'''
+			Veil:
+				'''
+				Finish the mode wearing the same armor and accessory.
+				Needles seek targets within 50 tiles of the starting point.
+				'''
+			Pages:
+				'''
+				Hits refresh all marks on that enemy.
+				Full marks stay until the ink stroke is ready.
+				'''
+			Minimum: Combined relic damage bonuses add at least 1 weapon damage.
+			Stack: Only the highest item in each branch applies.
+			BarkSplinter: 25% drop from Mosslings
+			GlassPupil: 20% drop from Demon Eyes
+			LostPage: 20% drop from Zombies
+			ShadowScrap: Graveyard • Ghosts, Zombies, Demon Eyes, Brides or Grooms, 1 in 3
+			RustClapper: 25% drop from Armless Bell Ringers
+		}
+
+		Items: {
+			BarkSplinter: {
+				DisplayName: Bark Splinter
+				Tooltip:
+					'''
+					+1 Spirit weapon damage
+					Every fourth Spirit hit fires a homing wisp
+					Wisps deal 30% of the hit’s damage. Cooldown 0.75 s
+					'''
+			}
+
+			PulseRoot: {
+				DisplayName: Pulsing Root
+				Tooltip:
+					'''
+					+2 Spirit weapon damage
+					Every third Spirit hit fires a homing wisp
+					Wisps deal 40% of the hit’s damage. Cooldown 0.75 s
+					'''
+			}
+
+			HollowHeart: {
+				DisplayName: Heart of the Hollow Stump
+				Tooltip:
+					'''
+					+5% Spirit damage and 3 additional damage
+					Every third Spirit hit fires a homing wisp
+					Wisps deal 50% of the hit’s damage. Cooldown 0.75 s
+					'''
+			}
+
+			GlassPupil: {
+				DisplayName: Glass Pupil
+				Tooltip:
+					'''
+					+5% Spirit critical strike chance
+					A Spirit critical hit fires one shard for 40%
+					Shard damage is based on the original hit. Cooldown 1.5 s
+					'''
+			}
+
+			PrismLens: {
+				DisplayName: Prismatic Lens
+				Tooltip:
+					'''
+					+7% Spirit critical strike chance
+					Spirit critical strikes deal 5% more damage
+					A Spirit critical hit fires two shards for 30% each
+					Shard damage is based on the original hit. Cooldown 1.5 s
+					'''
+			}
+
+			GlassOculus: {
+				DisplayName: Oculus of the Glass Moth
+				Tooltip:
+					'''
+					+9% Spirit critical strike chance
+					Spirit critical strikes deal 10% more damage
+					A Spirit critical hit fires three shards for 30% each
+					Shard damage is based on the original hit. Cooldown 1.5 s
+					'''
+			}
+
+			LostPage: {
+				DisplayName: Lost Page
+				Tooltip:
+					'''
+					+2 Spirit armor penetration
+					Spirit hits mark the enemy for 4 s
+					Each mark increases further Spirit hit damage by 2%
+					At 3 marks the next hit consumes them and calls an ink stroke
+					The ink stroke deals 25% of the hit’s damage. Cooldown 1 s
+					'''
+			}
+
+			DeadDiary: {
+				DisplayName: Diary of the Departed
+				Tooltip:
+					'''
+					+6 Spirit armor penetration
+					Spirit hits apply one mark for 4 s, critical hits apply two
+					Each mark increases further Spirit hit damage by 4%
+					At 3 marks the next hit consumes them and calls an ink stroke
+					The ink stroke deals 45% of the hit’s damage. Cooldown 1 s
+					'''
+			}
+
+			ErasedLedger: {
+				DisplayName: Ledger of Erased Names
+				Tooltip:
+					'''
+					+10 Spirit armor penetration
+					Spirit hits apply one mark for 4 s, critical hits apply two
+					Each mark increases further Spirit hit damage by 5%
+					At 3 marks the next hit consumes them and calls an ink stroke
+					The ink stroke deals 60% of the hit’s damage. Cooldown 1 s
+					'''
+			}
+
+			ShadowScrap: {
+				DisplayName: Shadow Scrap
+				Tooltip:
+					'''
+					+2 defense and +5% Spirit damage
+					4% shorter Spirit Mode cooldown
+					Leaving Spirit Mode fires a needle for 12 base damage
+					Gain another 12% Spirit damage for 5 s after leaving
+					'''
+			}
+
+			LostShroud: {
+				DisplayName: Shroud of the Lost
+				Tooltip:
+					'''
+					+4 defense and +7% Spirit damage
+					Spirit Mode lasts 0.2 s longer and has a 6% shorter cooldown
+					Leaving Spirit Mode fires 2 needles for 16 base damage each
+					Gain another 16% Spirit damage for 5 s after leaving
+					'''
+			}
+
+			MourningVeil: {
+				DisplayName: Mourning Veil
+				Tooltip:
+					'''
+					+6 defense and +9% Spirit damage
+					Spirit Mode lasts 0.3 s longer and has a 10% shorter cooldown
+					Leaving Spirit Mode fires 3 needles for 25 base damage each
+					Gain another 20% Spirit damage for 5 s after leaving
+					'''
+			}
+
+			RustClapper: {
+				DisplayName: Rusty Clapper
+				Tooltip:
+					'''
+					+4% Spirit attack speed
+					The first Spirit hit sends a shockwave through the target
+					Hits all enemies within 5 tiles for 35% of the hit’s damage
+					Cooldown 2 s. Three lights mean the wave is ready
+					'''
+			}
+
+			StillBell: {
+				DisplayName: Bell of Stillness
+				Tooltip:
+					'''
+					+6% Spirit attack speed
+					The first Spirit hit sends a shockwave through the target
+					Hits all enemies within 5 tiles for 55% of the hit’s damage
+					Cooldown 2 s. Three lights mean the wave is ready
+					'''
+			}
+
+			SilentClapper: {
+				DisplayName: Tongue of the Silent Bell
+				Tooltip:
+					'''
+					+8% Spirit attack speed
+					The first Spirit hit sends a shockwave through the target
+					Hits all enemies within 5 tiles for 80% of the hit’s damage
+					Cooldown 2 s. Three lights mean the wave is ready
+					'''
+			}
+
+			AbsentCrown: {
+				DisplayName: Crown of the Absent God
+				Tooltip:
+					'''
+					+8% Spirit damage, +7% crit chance and +10 armor penetration
+					Every seventh Spirit hit calls the Seven Witnesses
+					Strikes the target 7 times for 30% of the hit’s damage each
+					One charge per 0.25 s. Cooldown 8 s after triggering
+					Also grants the Heart’s wisps, the Eye’s shards and the Ledger’s marks
+					'''
+			}
+
+			TemplePendulum: {
+				DisplayName: Pendulum of the Sunken Temple
+				Tooltip:
+					'''
+					+6 defense, +10% Spirit damage and attack speed
+					Spirit hits trigger a 90% damage shockwave every 2 s
+					Spirit Mode lasts 0.4 s longer and has a 15% shorter cooldown
+					Leaving fires 3 needles for 32 base damage each
+					Gain an extra 24% Spirit damage for 6 s
+					During this time waves deal 135% and hits shorten the mode cooldown
+					'''
+			}
+
+			ProcessionWings: {
+				DisplayName: Wings of the Final Procession
+				Tooltip:
+					'''
+					+10% Spirit damage and +8% Spirit attack speed in the air
+					Fly for 4.5 s with 12% faster movement in the air
+					Hold Down and Jump to hover
+					Spirit Mode restores 25% flight time and pauses its use
+					Gain another 15% Spirit damage while in Spirit Mode
+					Hold Down during a fast fall to slam on landing
+					'''
+			}
+
+			MossTuft: {
+				DisplayName: Tuft of Marsh Moss
+				Tooltip: Found on Mosslings by day in the Ashen biome.
+			}
+
+			EchoDroplet: {
+				DisplayName: Echo Droplet
+				Tooltip: Carries the voices of the Porcelain Undertow and Stilt Mourner.
+			}
+
+			RustyRing: {
+				DisplayName: Rusty Ring
+				Tooltip: A link from the Armless Bell Ringer's chain.
+			}
+
+			GlassTear: {
+				DisplayName: Glass Tear
+				Tooltip: A Glasswing fragment found in Hardmode.
+			}
+
+			MirrorTag: {
+				DisplayName: Mirror Tag
+				Tooltip: The Collector of Names appears at night after the first mechanical boss.
+			}
+		}
+
+		Buffs: {
+			PriceOfTime: {
+				DisplayName: Price of Time
+				Description: Defense remains at zero until the effect expires.
+			}
+
+			SpiritAfterglow: {
+				DisplayName: Afterglow
+				Description: Increased Spirit damage after leaving Spirit Mode
+			}
+
+			BorrowedTime: {
+				DisplayName: Borrowed Time
+				Description: +24% Spirit damage. Waves deal 135%. Hits on enemies refund up to 3 s of cooldown.
+			}
+		}
+
+		Projectiles.RelicStrike.DisplayName: Marsh relic
+	}
+}

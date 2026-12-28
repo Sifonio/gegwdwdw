@@ -27,16 +27,29 @@ public sealed class SpiritWeapons : GlobalItem
         item.DamageType = Spirit.Instance;
     }
 
-    // На стартовом оружии 7% дают меньше единицы. В обычном расчёте Terraria
-    // дробная часть отбрасывается. Для полного сета округляем до ближайшего целого.
+    // На дешёвом оружии игра отбрасывает доли единицы. Если суммарная прибавка от
+    // аксессуаров положительна, показываем и наносим минимум на единицу больше.
+    // Гарантия общая для всех процентных бонусов, а не отдельная для каждого слота.
     public override void ModifyWeaponDamage(Item item, Player player, ref StatModifier damage)
     {
-        if (item.DamageType != Spirit.Instance || !player.GetModPlayer<SpiritSetPlayer>().FullSet)
-            return;
+        if (item.DamageType != Spirit.Instance || item.damage <= 0) return;
+        bool armor = player.GetModPlayer<SpiritSetPlayer>().FullSet;
+        float relics = player.GetModPlayer<RelicPlayer>().WeaponBonus;
+        if (!armor && relics <= 0) return;
 
-        // 12 × 1,07 = 12,84, то есть 13. Сам бонус уже учтён в damage.
-        // Добавляем лишь разность округления. Второй раз умножать на 1,07 нельзя.
         float exact = damage.ApplyTo(item.damage);
-        damage.Flat += MathF.Round(exact, MidpointRounding.AwayFromZero) - exact;
+        float rounded = MathF.Round(exact, MidpointRounding.AwayFromZero);
+        if (relics > 0)
+        {
+            // Для сравнения вычитаем только наши проценты из копии. Плоская прибавка
+            // коры, перековка, полный комплект и чужие модификаторы остаются в обеих величинах.
+            StatModifier without = damage;
+            without -= relics;
+            float basis = without.ApplyTo(item.damage);
+            float previous = armor ? MathF.Round(basis, MidpointRounding.AwayFromZero) : MathF.Floor(basis + .00001f);
+            if (exact > basis && basis > 0) rounded = MathF.Max(rounded, previous + 1);
+        }
+        // Меняем только остаток. EchoWeapon.Shoot получает готовое число напрямую.
+        damage.Flat += rounded - exact;
     }
 }

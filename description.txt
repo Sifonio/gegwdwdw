@@ -1,1 +1,7 @@
-Modify this file with a description of your mod.
+Spirit Marsh • Пепельный биом, призрачное оружие и Режим Духа.
+
+В этой версии у 18 аксессуаров Spirit нет рецептов. Пять базовых находок выпадают с противников. Ранее полученные старшие реликвии и крылья можно носить как прежде.
+Наденьте полный комплект Эха. Клавиша V включает Режим Духа. Маятник открывает «Час расплаты» на G. Обе кнопки меняются в настройках.
+
+This build has 18 Spirit accessories and no accessory recipes. Five basic relics drop from enemies. Previously obtained higher-tier relics and wings can still be equipped.
+Equip the Echo armor set and press V to activate Spirit Mode. Press G with the Temple Pendulum for Hour of Reckoning. Both keys can be rebound in Controls.

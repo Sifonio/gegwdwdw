@@ -23,6 +23,8 @@ public sealed class PhasePlayer : ModPlayer
     private bool ChecksArmor => Main.netMode != NetmodeID.MultiplayerClient || Player.whoAmI == Main.myPlayer;
     // Нажатие ждёт проверки экипировки. protectedLife запоминает здоровье во время фазы.
     private bool requested;
+    // «Цена времени» блокирует вход в фазу до конца действия, даже при снятии Маятника.
+    private bool PayingPrice => Player.GetModPlayer<PendulumPlayer>().Active;
     private int protectedLife;
     // Доля единицы здоровья от прошлых попаданий в текущей форме духа.
     // У каждого игрока свой остаток. Тип decimal сохраняет точные доли.
@@ -38,7 +40,7 @@ public sealed class PhasePlayer : ModPlayer
     // JustPressed срабатывает один раз на нажатие. В сети старт подтверждает сервер.
     public override void ProcessTriggers(TriggersSet triggersSet)
     {
-        if (Player.whoAmI != Main.myPlayer || Player.dead || Player.ghost || !Clock.Ready
+        if (Player.whoAmI != Main.myPlayer || Player.dead || Player.ghost || PayingPrice || !Clock.Ready
             || PhaseRules.ActivateKey?.JustPressed != true) return;
         // Без полного сета нашего мода даже не отправляем запрос на активацию.
         // Сервер повторно проверяет броню в PostUpdateEquips.
@@ -51,7 +53,7 @@ public sealed class PhasePlayer : ModPlayer
     // Запоминаем одно нажатие до проверки комплекта в этом же игровом такте.
     public void QueueRequest()
     {
-        if (Main.netMode != NetmodeID.MultiplayerClient && Clock.Ready) requested = true;
+        if (Main.netMode != NetmodeID.MultiplayerClient && !PayingPrice && Clock.Ready) requested = true;
     }
 
     // В начале каждого тика обновляем таймер. Потеря комплекта или смерть прерывает фазу.
@@ -75,7 +77,12 @@ public sealed class PhasePlayer : ModPlayer
     // Броня уже обновлена. Здесь проверяем комплект и применяем бонусы на текущий тик.
     public override void PostUpdateEquips()
     {
-        EquippedDuration = PhaseRules.DurationTicks(Player);
+        // Аксессуар меняет длительность только у разрешённого комплекта из основного проекта.
+        var relics = Player.GetModPlayer<RelicPlayer>();
+        int basic = PhaseRules.DurationTicks(Player);
+        bool usesVeil = basic > 0 && relics.Rank(Branch.Veil) > 0;
+        EquippedDuration = usesVeil ? basic + relics.ExtraDuration : basic;
+        int recovery = usesVeil ? relics.RecoveryTicks(EquippedDuration) : PhaseRules.GlobalCooldownTicks;
         if (Clock.Active && ChecksArmor
             && (EquippedDuration == 0 || PhaseArmor.WornBy(Player) != Clock.Armor))
         {
@@ -87,8 +94,8 @@ public sealed class PhasePlayer : ModPlayer
         if (requested)
         {
             requested = false;
-            if (Player.active && !Player.dead && !Player.ghost
-                && Clock.TryStart(PhaseArmor.WornBy(Player), EquippedDuration))
+            if (Player.active && !Player.dead && !Player.ghost && !PayingPrice
+                && Clock.TryStart(PhaseArmor.WornBy(Player), EquippedDuration, recovery, usesVeil))
                 Transition(true);
         }
 
@@ -110,7 +117,7 @@ public sealed class PhasePlayer : ModPlayer
             string key = keys.Count == 0 ? Language.GetTextValue($"Mods.{Mod.Name}.Phase.Unbound")
                 : string.Join(" / ", keys);
             string extra = Language.GetTextValue($"Mods.{Mod.Name}.Phase.Bonus", key,
-                (EquippedDuration / 60f).ToString("0.##"), (PhaseRules.GlobalCooldownTicks / 60f).ToString("0.##"),
+                (EquippedDuration / 60f).ToString("0.##"), (recovery / 60f).ToString("0.##"),
                 PhaseRules.TransparencyPercent, PhaseRules.CritBonusPoints, PhaseRules.SpeedBonusPercent);
             Player.setBonus = string.IsNullOrEmpty(Player.setBonus) ? extra : Player.setBonus + "\n" + extra;
         }
@@ -207,6 +214,8 @@ public sealed class PhasePlayer : ModPlayer
         {
             // DrawData — структура. Меняем копию и записываем её обратно в список слоёв.
             DrawData d = cache[i];
+            // У реликвий свои маски и своя прозрачность. Обычная броня затухает как раньше.
+            if (RelicArt.IsGear(d.texture)) continue;
             d.color *= PhaseRules.Opacity;
             cache[i] = d;
         }

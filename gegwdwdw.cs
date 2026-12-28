@@ -12,7 +12,12 @@ namespace gegwdwdw
     {
         public override void HandlePacket(BinaryReader reader, int whoAmI)
         {
-            PhaseNetwork.Handle(reader.ReadByte(), reader, whoAmI);
+            // Читаем заголовок один раз. Фаза — 210/211, рапира — 212.
+            // Возврат времени — 213, Час расплаты — 214/215, видимые заряды — 216.
+            byte kind = reader.ReadByte();
+            if (PhaseNetwork.Handle(kind, reader, whoAmI)) return;
+            if (PendulumPlayer.Handle(kind, reader, whoAmI)) return;
+            RelicPlayer.Handle(kind, reader, whoAmI);
         }
     }
 }

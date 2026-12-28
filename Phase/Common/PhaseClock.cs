@@ -22,11 +22,20 @@ public sealed class PhaseClock
 
     // Начинаем с полными таймерами. Настройки фиксируются на весь цикл.
     public bool TryStart(PhaseArmor armor, int duration)
+        => TryStart(armor, duration, PhaseRules.GlobalCooldownTicks, false);
+
+    // Для комплекта с Вуалью фиксируем границу сокращения при запуске.
+    // Без её ветви сохраняем настройки сервера и исходную механику рапиры.
+    private int elapsed, baseRecovery;
+    internal bool TryStart(PhaseArmor armor, int duration, int recovery, bool usesVeil)
     {
         if (!Ready || !armor.Complete || duration <= 0) return false;
         Armor = armor;
-        ActiveLeft = Duration = Math.Min(duration, 1800);
-        Cooldown = Math.Clamp(PhaseRules.GlobalCooldownTicks, 1, 10800);
+        elapsed = 0;
+        baseRecovery = usesVeil ? PhaseRules.GlobalCooldownTicks : 0;
+        int extension = usesVeil ? RelicBalance.MaxExtension : 0;
+        ActiveLeft = Duration = Math.Min(duration, 1800 + extension);
+        Cooldown = Math.Clamp(recovery, 1, 10800);
         return true;
     }
 
@@ -35,16 +44,26 @@ public sealed class PhaseClock
     {
         if (!Active) return;
         ActiveLeft = 0;
+        // При снятии комплекта учитываем только реально прошедшее время фазы.
+        Cooldown = Math.Max(Cooldown, Math.Min(baseRecovery, RelicBalance.MinInterval - elapsed));
         CooldownLeft = Cooldown;
     }
 
     // Один вызов на игровой тик. В момент окончания фазы сохраняем весь первый тик отката.
     public void Tick()
     {
+        if (Active || CooldownLeft > 0) elapsed++;
         if (ActiveLeft == 1) Stop();
         else if (Active) ActiveLeft--;
         else if (CooldownLeft > 0) CooldownLeft--;
     }
+
+    // Маятник возвращает время только в пределах своего лимита.
+    // Этот бюджет рассчитывается на сервере. Правила самой рапиры от него не зависят.
+    internal int RefundBudget => Active ? 0 :
+        Math.Max(0, CooldownLeft - Math.Max(0, RelicBalance.MinInterval - elapsed));
+
+    internal void Shorten(int amount) => CooldownLeft -= Math.Clamp(amount, 0, RefundBudget);
 
     // Рапира сокращает только уже начавшийся откат. Во время действия
     // режима и после восстановления удары не меняют таймеры.
@@ -59,6 +78,7 @@ public sealed class PhaseClock
     // При входе в мир не восстанавливаем активную фазу из сохранения.
     public void RestoreCooldown(int left)
     {
+        elapsed = baseRecovery = 0;
         ActiveLeft = Duration = 0;
         Cooldown = Math.Clamp(PhaseRules.GlobalCooldownTicks, 1, 10800);
         CooldownLeft = Math.Clamp(left, 0, 10800);
@@ -83,6 +103,9 @@ public sealed class PhaseClock
     {
         ActiveLeft = r.ReadUInt16();
         Duration = r.ReadUInt16();
+        // Бюджет возврата авторитетен на сервере. Формат снимка фазы из main не меняем.
+        elapsed = Math.Max(0, Duration - ActiveLeft);
+        baseRecovery = 0;
         CooldownLeft = r.ReadUInt16();
         Cooldown = r.ReadUInt16();
         Armor = new PhaseArmor(r.ReadInt32(), r.ReadInt32(), r.ReadInt32());

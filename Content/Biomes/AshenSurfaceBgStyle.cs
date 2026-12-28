@@ -24,10 +24,10 @@ namespace gegwdwdw.Content.Biomes
         }
 
         public override int ChooseFarTexture()
-            => BackgroundTextureLoader.GetBackgroundSlot(Mod, "Backgrounds/AshenBg_Far");
+            => BackgroundTextureLoader.GetBackgroundSlot(Mod, "Backgrounds/AshenBg_Full");
 
         public override int ChooseMiddleTexture()
-            => BackgroundTextureLoader.GetBackgroundSlot(Mod, "Backgrounds/AshenBg_Mid");
+            => BackgroundTextureLoader.GetBackgroundSlot(Mod, "Backgrounds/AshenBg_Full");
 
         public override int ChooseCloseTexture(ref float scale, ref double parallax, ref float a, ref float b)
         {
@@ -35,7 +35,7 @@ namespace gegwdwdw.Content.Biomes
             parallax = 0.35;   // Плавный горизонтальный параллакс
             a = 350f;          // Медленный вертикальный сдвиг (вместо 1800f), чтобы фон не пропадал на холмах
             b = 220f;          // Поднимаем всю сцену высоко над поверхностью
-            return BackgroundTextureLoader.GetBackgroundSlot(Mod, "Backgrounds/AshenBg_Close");
+            return BackgroundTextureLoader.GetBackgroundSlot(Mod, "Backgrounds/AshenBg_Full");
         }
     }
 }
