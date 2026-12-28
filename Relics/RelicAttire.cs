@@ -172,6 +172,9 @@ public sealed partial class RelicPlayer
         int frame = tick / 6 % 8;
         Relic heart = Select(visible, Branch.Pulse);
         Relic bell = Select(visible, Branch.Bell);
+        // Обе части занимают одно крепление. При совместном ношении показываем
+        // Корпус, пока он видим. Отдельно надетый язычок сохраняет свою модель.
+        if (bell == Relic.None) bell = Select(visible, Branch.Clapper);
         Relic book = Select(visible, Branch.Book);
         if (!d.isSitting && !Player.mount.Active && !Player.wearsRobe)
         {
@@ -181,13 +184,16 @@ public sealed partial class RelicPlayer
                 Wear(q, Trim.Band, 0, pin, flip, heart, d.colorArmorLegs, Player.legRotation);
                 Wear(q, Trim.Bark, frame, pin, flip, heart, d.colorArmorLegs, Player.legRotation);
             }
-            if (bell is Relic.RustClapper or Relic.StillBell or Relic.SilentClapper)
+            if (bell is Relic.RustClapper or Relic.BellShell or Relic.StillBell or Relic.SilentClapper)
             {
                 Vector2 pin = Shin(d, center, false);
-                Trim style = bell == Relic.RustClapper ? Trim.Rust : bell == Relic.StillBell ? Trim.Bronze : Trim.Gold;
-                int age = BellDelay - State.BellLock;
-                float ring = Owner && age < 18 ? MathF.Sin(age * .76f) * (1 - age / 18f) : 0;
-                float sway = .34f * MathF.Sin(tick * .056f) - bellSwing + ring;
+                Trim style = bell switch
+                {
+                    Relic.BellShell or Relic.StillBell => Trim.Bronze,
+                    Relic.RustClapper => Trim.Rust,
+                    _ => Trim.Gold
+                };
+                float sway = .34f * MathF.Sin(tick * .056f) - bellSwing;
                 int tilt = Math.Clamp((int)MathF.Round(3.5f + 3.5f * sway), 0, 7);
                 Wear(q, Trim.Band, 0, pin, flip, bell, d.colorArmorLegs, Player.legRotation);
                 Wear(q, style, tilt, pin, flip, bell, d.colorArmorLegs, Player.legRotation);
@@ -212,25 +218,6 @@ public sealed partial class RelicPlayer
         }
     }
 
-    private void BellLights(List<DrawData> q, Vector2 center, SpriteEffects flip, int tick)
-    {
-        Relic bell = Select(visible, Branch.Bell);
-        if (bell is not (Relic.RustClapper or Relic.StillBell or Relic.SilentClapper) || !Enabled(bell)) return;
-        Trim style = bell == Relic.RustClapper ? Trim.Ember : bell == Relic.StillBell ? Trim.Flame : Trim.Spark;
-        int elapsed = BellDelay - State.BellLock;
-        bool release = Owner && elapsed < 10;
-        float age = release ? elapsed / 10f : 0;
-        Relic eye = Select(visible, Branch.Glass);
-        int height = eye == Relic.AbsentCrown ? 44 : eye == Relic.GlassOculus ? 38 : 30;
-        Vector2 head = HeadAnchor(center);
-        for (int i = 0; i < (release ? Rings : State.RingsLit); i++)
-        {
-            int side = i == 0 ? 0 : i == 1 ? -1 : 1;
-            float y = -height + 2 * Math.Abs(side) + 1.35f * MathF.Sin(tick * .064f + i * 2f);
-            Vector2 point = head + Offset(side * (9 + 5 * age), y - 6 * age);
-            Wear(q, style, tick / 4 + 3*i, point, flip, bell, Color.White, opacity: 1 - age);
-        }
-    }
 }
 
 public sealed class RelicClothingLayer : PlayerDrawLayer

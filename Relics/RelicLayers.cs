@@ -17,6 +17,7 @@ public sealed partial class RelicPlayer
     // Замораживаем копии команд отрисовки, а не второго Player. Позу сохраняем в координатах центра тела.
     private List<DrawData> previousPose, frozenPose;
     private int bodyStart;
+    private SpriteEffects exitFlip;
     // Каждому персонажу выделяем собственные списки команд для отражений.
     private void PrepareVisuals()
     {
@@ -25,11 +26,21 @@ public sealed partial class RelicPlayer
     }
     // Сбрасываем обе копии тела при входе в мир и после смерти.
     private void ClearPose() { previousPose?.Clear(); frozenPose?.Clear(); }
-    // Копируем уже нарисованную позу в момент входа в Режим Духа для неподвижного двойника.
+    // Копируем уже нарисованную позу в момент выхода из Режима Духа для неподвижного двойника.
     private void FreezePose()
     {
         frozenPose.Clear();
-        frozenPose.AddRange(previousPose);
+        exitFlip = Player.direction < 0 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
+        if (Player.gravDir < 0) exitFlip |= SpriteEffects.FlipVertically;
+        foreach (DrawData part in previousPose)
+        {
+            // Отражаем тело и броню без часов, подсветки и крупных спецэффектов.
+            if (RelicArt.IsGear(part.texture) || part.texture == TextureAssets.MagicPixel.Value) continue;
+            if (Math.Abs(part.position.X) > 32 || Math.Abs(part.position.Y) > 42) continue;
+            if ((part.sourceRect?.Width ?? part.texture.Width) > 70 ||
+                (part.sourceRect?.Height ?? part.texture.Height) > 84) continue;
+            frozenPose.Add(part);
+        }
     }
 
     // Сохраняем только тело между нашими слоями. Вложенное отражение не попадает в следующую копию.
@@ -63,6 +74,55 @@ public sealed partial class RelicPlayer
             d.color = new Color(120, 213, 244, 154) * opacity;
             output.Add(d);
         }
+    }
+
+    private void ExitShadow(List<DrawData> q)
+    {
+        // Все части миража рисуем позади игрока в течение одной секунды после выхода.
+        int age = ShadowTicks - VeilFade;
+        float t = age / (float)ShadowTicks;
+        float opacity = 1f - t * t;
+        float slide = Math.Min(1f, t * 3f);
+        Vector2 at = (exitOrigin - Main.screenPosition + exitDrift * (.25f + .75f * slide * (2f - slide))).Floor();
+        int frame = age * 24 / ShadowTicks;
+        // На исходной ленте дымка смещена на восемь пикселей относительно тела.
+        float offset = (exitFlip & SpriteEffects.FlipHorizontally) != 0 ? -8f : 8f;
+        Pair(q, Shared + "Afterimage_Back", 112, 96, frame, at + Vector2.UnitX * offset,
+            exitFlip, 0, (frozenPose.Count == 0 ? .25f : .085f) * opacity);
+        Color mist = Color.Lerp(new Color(119, 213, 221, 216), new Color(141, 118, 203, 188), t);
+        foreach (DrawData part in frozenPose)
+        {
+            if (part.texture == null || part.texture.IsDisposed) continue;
+            DrawData d = part;
+            d.position += at;
+            d.shader = 0;
+            d.color = mist * (.44f * opacity * (part.color.A / 255f));
+            q.Add(d);
+        }
+        Pair(q, Shared + "Afterimage_Front", 112, 96, frame, at, exitFlip, 0, .18f * opacity);
+    }
+
+    // Оболочка состоит из дымки позади тела и тонкой кромки перед ним.
+    // В обоих атласах Ward RGB уже умножены на альфу каждого пикселя.
+    // Сохраняем это при экспорте, иначе полупрозрачная кромка засветит фон.
+    // Кадры листаются раз в два тика. Таймеры меняют масштаб только при переходе.
+    private void DrawWard(List<DrawData> q, Vector2 center, SpriteEffects flip, int tick, bool front)
+    {
+        if (!State.WardReady && State.WardFade == 0) return;
+        float rise = State.WardRise / (float)WardTransition;
+        float fade = State.WardFade / (float)WardTransition;
+        float alpha = State.WardReady ? 1f - .55f * rise : fade * fade;
+        float scale = State.WardReady ? 1f - .15f * rise * rise : 1f + .18f * (1f - fade);
+        string folder = Folder(Relic.SilentClapper);
+        Pair(q, folder + (front ? "/VFX/Ward_Front" : "/VFX/Ward_Back"),
+            64, 80, tick / 2, center, flip, 0, alpha, scale: scale);
+        if (!front || !State.WardReady) return;
+
+        // У венца уже есть украшения над головой. Поднимаем знак чуть выше них.
+        float lift = Shows(Relic.AbsentCrown) ? 52f : Shows(Relic.GlassOculus) ? 44f : 34f;
+        Vector2 top = center - Vector2.UnitY * Player.gravDir * (lift + 1.4f * MathF.Sin(tick * .06545f));
+        Pair(q, folder + "/Parts/Bell", 64, 64, tick / 4, top, flip, 0, alpha * .52f,
+            rotation: .09f * MathF.Sin(tick * .06545f), scale: .32f);
     }
 
     // Не рисуем штатную ленту из четырёх поз поверх своих крыльев. Чужие крылья оставляем в покое.
@@ -117,7 +177,9 @@ public sealed partial class RelicPlayer
     // Данные атласов привязаны к центру игрока. Сторона и знак гравитации задаются флагами SpriteEffects.
     internal void DrawGear(ref PlayerDrawSet d, bool front)
     {
-        if (!CanDress(d) || visible == 0) return;
+        if (!CanDress(d) || State == null) return;
+        // Заряд щита виден даже при скрытой косметике. Декоративный слот его не создаёт.
+        if (visible == 0 && !State.WardReady && State.WardFade == 0) return;
         var q = d.DrawDataCache;
         Vector2 center = (d.Position + Player.Size * .5f - Main.screenPosition).Floor();
         SpriteEffects flip = d.playerEffect;
@@ -136,19 +198,14 @@ public sealed partial class RelicPlayer
         if (front && (veil || wings))
             Remember(q, center);
 
-        // Перевёрнутая копия под крыльями и поза в точке входа находятся за реальным персонажем.
+        // Обе копии рисуем за телом, не включая их в следующий снимок.
         if (!front)
         {
-            if (wings && spirit)
+            DrawWard(q, center, flip, tick, false);
+            // У Вуали копия появляется только при выходе, в том числе в сочетании с крыльями.
+            if (wings && spirit && !veil)
                 Reflection(q, previousPose, center + Vector2.UnitY * Player.gravDir * 48, .53f, true);
-            if (veil && (VeilLeft || VeilFade > 0))
-            {
-                Vector2 ghost = VeilOrigin - Main.screenPosition;
-                Reflection(q, frozenPose, ghost, VeilLeft ? .65f : VeilFade / 48f, false);
-                if (VeilFade > 0)
-                    Pair(q, Folder(Relic.MourningVeil) + "/VFX/EmptyVeil_Back", 208, 176,
-                        28 - VeilFade, ghost, flip, Dyes[(int)Select(visible, Branch.Veil)]);
-            }
+            if (!spirit && VeilFade > 0 && Shows(veilAtEntry)) ExitShadow(q);
         }
 
         // Порядок от дальнего плана к ближнему — перья, циферблат, тело, подвес.
@@ -277,7 +334,7 @@ public sealed partial class RelicPlayer
         }
         Vector2 upperBody = center + Vector2.UnitY * d.torsoOffset;
         Daggers(q, upperBody, flip, tick, front);
-        DrawBursts(q, center, flip, front, side, time, tick);
+        DrawBursts(q, center, flip, side, time);
         if (front)
         {
             Details(q, center, tick, form == "Eclipse");
@@ -288,20 +345,18 @@ public sealed partial class RelicPlayer
             if (CrownMaskPath is string mask)
                 Pair(q, mask, 224, 176, tick / 3, HeadAnchor(center), flip, Dyes[(int)Relic.AbsentCrown]);
             EyesAndLenses(q, upperBody, d.skinVar, tick);
-            BellLights(q, upperBody, flip, tick);
+            DrawWard(q, center, flip, tick, true);
         }
         if (!front) bodyStart = q.Count;
     }
 
     // Короткие сцены показываем только во время своего окна. Их длительность не задаёт боевой таймер.
-    private void DrawBursts(List<DrawData> q, Vector2 at, SpriteEffects flip, bool front, string side, int time, int tick)
+    private void DrawBursts(List<DrawData> q, Vector2 at, SpriteEffects flip, string side, int time)
     {
-        if (VisibleLeader(Relic.HollowHeart) && State.HeartLock > HeartDelay - 24)
-            Pair(q, Folder(Relic.HollowHeart) + "/VFX/HeartWisp" + side, 208, 176, HeartDelay - State.HeartLock, at, flip, Dyes[1]);
+        if (VisibleLeader(Relic.HollowHeart) && State.HeartFlash > 0)
+            Pair(q, Folder(Relic.HollowHeart) + "/VFX/HeartWisp" + side, 208, 176, HeartFrames - State.HeartFlash, at, flip, Dyes[1]);
         if (Shows(Relic.TemplePendulum) && Clock.Active && time < 45)
             Pair(q, Folder(Relic.TemplePendulum) + "/VFX/BorrowedTime" + side, 208, 176, Math.Max(0, time - 9), at, flip, Dyes[9]);
-        if (Clock.Active && Select(visible, Branch.Veil) != Relic.None)
-            Pair(q, Root + "13_Shared/Afterimage" + side, 112, 96, tick / 3, at + trailLag, flip, Dyes[(int)Select(visible, Branch.Veil)], .55f);
     }
 
     // Две короткие стрелки не пересекают лицо. На перевёрнутой гравитации их ось переворачивается.

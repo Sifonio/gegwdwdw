@@ -24,10 +24,11 @@ public sealed class PhaseEffects : ModSystem
     private static Vector2 Unit(float angle) => new(Cos(angle), Sin(angle));
 
     // При входе частицы летят наружу, при выходе сходятся к центру. Звуки тоже различаются.
-    internal static void Burst(Player p, bool entering)
+    internal static void Burst(Player p, bool entering, bool softExit)
     {
         SoundEngine.PlaySound((entering ? SoundID.Item29 : SoundID.Item8) with
             { Pitch = entering ? .22f : -.25f, Volume = .65f }, p.Center);
+        if (softExit) return;
         for (int i = 0; i < 32; ++i)
         {
             Vector2 v = Unit(i * (PI / 16f) + Main.rand.NextFloat(-.06f, .06f));

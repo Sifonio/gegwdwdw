@@ -240,10 +240,12 @@ public sealed class PhasePlayer : ModPlayer
 
         if (!Main.dedServ && !Player.dead && !Player.ghost)
         {
-            BurstLeft = PhaseEffects.BurstTicks;
+            // У Вуали вместо большой вспышки остаётся один короткий силуэт.
+            bool softExit = !entering && Player.GetModPlayer<RelicPlayer>().VeilLeft;
+            BurstLeft = softExit ? 0 : PhaseEffects.BurstTicks;
             BurstCenter = Player.Center;
             Entering = entering;
-            PhaseEffects.Burst(Player, entering);
+            PhaseEffects.Burst(Player, entering, softExit);
         }
         PhaseNetwork.SendState(this);
     }

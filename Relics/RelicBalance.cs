@@ -25,17 +25,18 @@ internal enum Relic
     PrismLens = 25,              // Призматическая линза
     DeadDiary = 26,              // Дневник умершего
     LostShroud = 27,             // Саван заблудшего
-    StillBell = 28               // Колокол безмолвия
+    StillBell = 28,              // Колокол безмолвия
+    BellShell = 29               // Корпус звонаря
 }
 
 // Пустые номера сохранены для совместимости со старыми путями графики.
-internal enum Branch { Pulse, Glass, Book, Veil, Bell, Crown, Pendulum, Flight, Page }
+internal enum Branch { Pulse, Glass, Book, Veil, Bell, Crown, Pendulum, Flight, Page, Clapper }
 
 // Единая таблица характеристик для мода и проверок. Время в тиках, расстояния в пикселях.
 internal static class RelicBalance
 {
     // Длина массива равна наибольшему ID + 1. Пропущенные номера не сдвигают папки оставшихся предметов.
-    internal const int Slots = 29;
+    internal const int Slots = (int)Relic.BellShell + 1;
     // Damage и Speed задаются долями, Crit — процентными пунктами. Flat прибавляется
     // к урону оружия после умножения, поэтому даже стилет с 8 урона получает целую единицу.
     internal readonly record struct Bonus(float Damage = 0, int Crit = 0, float Speed = 0,
@@ -58,11 +59,12 @@ internal static class RelicBalance
         Relic.ShadowScrap    => new(Branch.Veil, 2, new(Damage: .05f, Defense: 2)),
         Relic.LostShroud     => new(Branch.Veil, 3, new(Damage: .07f, Defense: 4)),
         Relic.MourningVeil   => new(Branch.Veil, 4, new(Damage: .09f, Defense: 6)),
-        Relic.RustClapper    => new(Branch.Bell, 1, new(Speed: .04f)),
+        Relic.RustClapper    => new(Branch.Clapper, 1, new(Speed: .03f)),
+        Relic.BellShell      => new(Branch.Bell, 2, default),
         Relic.StillBell      => new(Branch.Bell, 3, new(Speed: .06f)),
         Relic.SilentClapper  => new(Branch.Bell, 4, new(Speed: .08f)),
         Relic.AbsentCrown    => new(Branch.Crown, 5, new(Damage: .10f, Crit: 7, Pierce: 10)),
-        Relic.TemplePendulum => new(Branch.Pendulum, 5, new(Damage: .10f, Speed: .10f, Defense: 6)),
+        Relic.TemplePendulum => new(Branch.Pendulum, 5, new(Damage: .10f, Speed: .10f, Defense: 8)),
         Relic.ProcessionWings => new(Branch.Flight, 5, new(Damage: .10f)),
         _ => default
     };
@@ -72,16 +74,17 @@ internal static class RelicBalance
     {
         if (family is Branch.Pulse or Branch.Glass or Branch.Book or Branch.Page && (mask & 1 << (int)Relic.AbsentCrown) != 0)
             return Relic.AbsentCrown;
-        if (family is Branch.Veil or Branch.Bell && (mask & 1 << (int)Relic.TemplePendulum) != 0)
+        if (family is Branch.Veil or Branch.Bell or Branch.Clapper && (mask & 1 << (int)Relic.TemplePendulum) != 0)
             return Relic.TemplePendulum;
         Relic best = Relic.None;
         for (int i = 1; i < Slots; i++)
         {
             if ((mask & (1 << i)) == 0) continue;
             var node = Info((Relic)i);
-            // Страница даёт только характеристики, Перо — только метки. Старшие книги заменяют оба.
+            // Базовые части можно носить вместе. Старшая ступень заменяет обе части своей пары.
             bool matches = node.Family == family ||
-                (family == Branch.Page && node.Family == Branch.Book && node.Rank >= 3);
+                (family == Branch.Page && node.Family == Branch.Book && node.Rank >= 3) ||
+                (family == Branch.Clapper && node.Family == Branch.Bell && node.Rank >= 3);
             if (matches && node.Rank > Info(best).Rank) best = (Relic)i;
         }
         return best;
@@ -92,40 +95,40 @@ internal static class RelicBalance
     // Серия не зависит от того, меняет ли игрок цель. Сердце усиливает сгусток Корня.
     internal static int Hits(int r) => r is 2 or 5 ? 4 : 3;
     // Все доли от удара берём до защиты и до удвоения критом. Второго крита нет.
-    internal static float Spark(int r) => r switch { 2 or 5 => .30f, 3 => .40f, _ => .50f };
+    internal static float Spark(int r) => r switch { 2 => .20f, 3 => .25f, 4 or 5 => .30f, _ => 0 };
+    internal static int HeartDelay(int r) => r switch { 2 => 90, 3 => 75, 4 => 60, 5 => 45, _ => 0 };
     // Урон уже состоявшегося критического удара оружия. Сила и шанс крита раздельны.
     internal static float CritPower(int r) => r switch { >= 4 => 1.10f, 3 => 1.05f, _ => 1 };
     // Каждый крит при готовой линзе даёт один залп, все осколки могут поразить босса.
     internal static int Pieces(int r) => r switch { 1 => 1, 3 => 2, _ => 3 };
     // Урон одного осколка. Рост числа осколков повышает суммарный урон залпа.
-    internal static float Shard(int r) => r switch { 1 => .40f, 5 => .20f, _ => .30f };
+    internal static float Shard(int r) => r == 5 ? .20f : .30f;
+    internal static int LensDelay(int r) => r switch { 1 => 180, 3 => 150, 4 => 120, 5 => 90, _ => 0 };
     // Пока метки держатся на враге, они усиливают следующее попадание оружия по нему.
-    internal static float Mark(int r) => r switch { 1 => .02f, 5 => .03f, 3 => .04f, _ => .05f };
+    internal static float Mark(int r) => r switch { 1 => .01f, 3 => .02f, 4 => .04f, 5 => .03f, _ => 0 };
     // Обычная книга расходует три отметки. У Короны они держатся до перерыва в атаке.
-    internal static float Crossout(int r) => r switch { 1 => .25f, 3 => .45f, _ => .60f };
-    // Маятник усиливает каждую волну в течение шести секунд после выхода.
-    internal static float Wave(int r, bool debt) => r switch
-    {
-        1 => .35f, 3 => .55f, 4 => .80f, _ => debt ? 1.35f : .90f
-    };
-    // Отложенный бонус к урону оружия за выход из режима. С экипировкой другой ступени не переносится.
-    internal static float EchoPower(int r) => r switch { 2 => .12f, 3 => .16f, 4 => .20f, 5 => .24f, _ => 0 };
-    // Иглы летят из точки входа. Против одиночной цели в неё летит весь залп.
-    internal static int NeedlesFor(int r) => r switch { 0 or 1 => 0, 2 => 1, 3 => 2, _ => 3 };
-    // Базовый урон одной иглы. Модификатор Spirit применяется один раз в RelicMovement.Scaled.
-    internal static int NeedlePower(int r) => r switch { 2 => 12, 3 => 16, 4 => 25, _ => 32 };
-    // В секунде 60 тиков. Три огонька над головой показывают готовность волны по мере перезарядки.
-    internal const int HeartDelay = 45, Rings = 3, BellDelay = 120, BellRadius = 80, NeedleRange = 800;
+    internal static float Crossout(int r) => r switch { 1 => .15f, 3 => .20f, 4 => .30f, _ => 0 };
+    internal static int CrossoutDelay(int r) => r switch { 1 => 180, 3 => 150, 4 => 120, _ => 0 };
+    // Оболочка защищает от одного удара. Ржавый язычок по-прежнему даёт только скорость.
+    internal const int WardGoal = 12, WardTransition = 10;
+    internal static float WardReduction(int r) => r switch { 2 => .15f, 3 => .20f, 4 or 5 => .25f, _ => 0 };
+    // Выход из режима. Понижение приоритета цели одинаково для всех ступеней.
+    internal const int EscapeTicks = 180, ShadowTicks = 60, AggroReduction = 400;
+    internal static int EscapePercent(int r) => r switch { 2 => 20, 3 => 25, 4 => 30, 5 => 35, _ => 0 };
+    // Бонус и время действия фиксируются по той же ступени, что была при входе.
+    internal static float EchoPower(int r) => r switch { 2 => .08f, 3 => .10f, 4 => .12f, 5 => .15f, _ => 0 };
+    internal static int EchoWindow(int r) => r switch { 2 => 150, 3 => 210, 4 => 270, 5 => DebtWindow, _ => 0 };
+    internal const int HeartFrames = 24;
     // После крита есть короткая подготовка залпа. Линза за это время следует за целью.
-    internal const int LensWait = 12, LensDelay = 90, ShardCap = 3, CrossoutDelay = 60;
+    internal const int LensWait = 12, ShardCap = 3;
     // Каждое попадание обновляет память о конкретной цели. Значки пропадают через четыре секунды.
     internal const int Letters = 3, Memory = 240;
     // Ускорение восстановления доступно только за попадания по врагам после выхода.
     // На манекене проверяются атаки и счётчики, но бесплатного возврата времени нет.
-    internal const int EchoWindow = 300, DebtWindow = 360, DebtInterval = 45, Refund = 30, RefundCap = 180;
-    internal const int MinInterval = 720, MaxExtension = 24;
+    internal const int DebtWindow = 300, DebtInterval = 45, Refund = 30, RefundCap = 180;
+    internal const int MinInterval = 720, MaxExtension = 120;
     // Дополнительная длительность Режима Духа в тиках для выбранного ранга Вуали.
-    internal static int Extension(int r) => r switch { 3 => 12, 4 => 18, 5 => 24, _ => 0 };
+    internal static int Extension(int r) => r switch { 3 => 60, 4 => 90, 5 => MaxExtension, _ => 0 };
     // Сокращаем откат с округлением вверх. Между двумя активациями остаётся минимум MinInterval тиков.
     internal static int Recovery(int basic, int duration, int rank)
     {
@@ -136,7 +139,7 @@ internal static class RelicBalance
     }
 
     // Седьмое зачтённое попадание запускает суд. Откат идёт с начала серии, а не с последнего разреза.
-    internal const int Eyes = 7, EyeInterval = 15, VerdictWait = 36, SlashInterval = 5, VerdictDelay = 480;
+    internal const int Eyes = 7, EyeInterval = 30, VerdictWait = 36, SlashInterval = 5, VerdictDelay = 480;
     internal const int LastSlash = VerdictWait + (Eyes - 1) * SlashInterval;
     internal const float SlashDamage = .30f;
 

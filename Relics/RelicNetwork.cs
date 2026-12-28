@@ -36,8 +36,9 @@ public sealed partial class RelicPlayer
         PhaseNetwork.SendState(Player.GetModPlayer<PhasePlayer>());
     }
 
-    // Четыре поля отвечают только за вид заряда и меток. Ноль вместо номера означает пустую цель.
-    private ulong Visual() => (ulong)(uint)State.RingsLit | ((ulong)State.Witnesses << 4)
+    // Младшие четыре бита вмещают 0..12 попаданий. Снимок для наблюдателей
+    // не меняет боевое состояние владельца, который сам рассчитывает входящий урон.
+    private ulong Visual() => (ulong)(uint)State.WardHits | ((ulong)State.Witnesses << 4)
         | ((ulong)(State.LastTarget + 1) << 8)
         | ((ulong)(State.LastTarget < 0 ? 0 : State.Book[State.LastTarget].Count) << 16);
 
@@ -95,7 +96,7 @@ public sealed partial class RelicPlayer
     // Ограничиваем каждый индекс до чтения массива NPC. Эти данные меняются только у наблюдателей.
     private void ReadVisual(ulong data)
     {
-        State.RingsLit = Math.Min(Rings, (int)(data & 15));
+        State.SetWardHits((int)(data & 15));
         State.Witnesses = Math.Min(Eyes, (int)((data >> 4) & 15));
         State.CloseBook();
         int target = (int)((data >> 8) & 255) - 1;

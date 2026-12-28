@@ -43,15 +43,33 @@ public sealed class SpiritAfterglow : ModBuff
     }
 }
 
+// Послесвечение и ускорение имеют разные таймеры. Значок шага не даёт бонус сам по себе.
+public sealed class VeilStep : ModBuff
+{
+    public override string Texture => RelicArt.Folder(Relic.ShadowScrap) + "/Icon";
+    public override void SetStaticDefaults() => Main.buffNoSave[Type] = true;
+
+    public override void Update(Player player, ref int buffIndex)
+    {
+        if (player.GetModPlayer<RelicPlayer>().State.EscapeLeft <= 0) player.DelBuff(buffIndex--);
+    }
+
+    public override void ModifyBuffText(ref string buffName, ref string tip, ref int rare)
+    {
+        int rank = Main.LocalPlayer.GetModPlayer<RelicPlayer>().Rank(Branch.Veil);
+        tip = Terraria.Localization.Language.GetTextValue("Mods.gegwdwdw.RelicInfo.StepSpeed", EscapePercent(rank));
+    }
+}
+
 // Движение изменяем только через штатные хуки игрока. Состояние анимации вычисляется после столкновений.
 public sealed partial class RelicPlayer
 {
     // Координаты отражений хранятся в мире и не сдвигаются вместе с камерой.
-    internal Vector2 VeilOrigin, trailLag;
+    private Vector2 exitOrigin, exitDrift;
     internal int WingFrame, Still, PhaseExit, ReadyFlash, VeilFade;
     internal string WingPose = "Idle";
     internal bool VeilLeft;
-    // Запоминаем точную ступень. Замена во время неуязвимости не выдаёт улучшенный залп.
+    // Запоминаем точную ступень. Замена во время неуязвимости не выдаёт усиление старшей ступени.
     private Relic veilAtEntry;
     // Сравниваем текущую вещь с надетой на момент входа в фазу.
     private bool KeepsVeil => veilAtEntry != Relic.None && Select(equipped, Branch.Veil) == veilAtEntry;
@@ -74,7 +92,6 @@ public sealed partial class RelicPlayer
         descent = gravity = 0;
         Still = PhaseExit = ReadyFlash = VeilFade = launchAge = landAge = WingFrame = 0;
         WingPose = "Idle";
-        trailLag = Vector2.Zero;
         ResetAttire();
         ClearPose();
     }
@@ -83,8 +100,9 @@ public sealed partial class RelicPlayer
     {
         ClearMotion();
         lastVisual = nextRequest = nextVisual = 0;
-        State.EchoLeft = State.BorrowLeft = 0;
+        State.EchoLeft = State.EscapeLeft = State.BorrowLeft = 0;
         veilAtEntry = Relic.None;
+        State.ClearWard();
         State.CloseBook();
     }
 
@@ -112,16 +130,20 @@ public sealed partial class RelicPlayer
         // Выход уже обработан. Усиление входит в урон оружия один раз в этом же тике.
         if (!inPhase && State.EchoLeft > 0 && KeepsVeil)
             AddWeaponBonus(EchoPower(Info(veilAtEntry).Rank));
+
+        // Снижает приоритет героя при обычном выборе цели, в том числе на сервере.
+        // Не трогаем появление врагов, их ИИ и уже запущенные атаки.
+        if (!inPhase && State.EscapeLeft > 0 && KeepsVeil)
+            Player.aggro -= AggroReduction;
     }
 
-    // Запоминаем положение и позу до начала полёта. Максимум времени берём с учётом модификаторов игрока.
+    // Запоминаем снаряжение до начала полёта. Максимум времени берём с учётом модификаторов игрока.
     private void EnterSpirit()
     {
-        State.EchoLeft = State.BorrowLeft = 0;
+        State.EchoLeft = State.EscapeLeft = State.BorrowLeft = 0;
         veilAtEntry = Select(equipped, Branch.Veil);
         VeilLeft = KeepsVeil;
-        VeilOrigin = Player.Center;
-        if (VeilLeft) FreezePose();
+        VeilFade = 0;
         hadClock = Wears(Relic.TemplePendulum);
         hadWings = Wears(Relic.ProcessionWings);
         if (!hadWings) return;
@@ -129,19 +151,30 @@ public sealed partial class RelicPlayer
         savedFlight = Player.wingTime = Math.Min(maximum, Player.wingTime + maximum * RecoveryPart);
     }
 
-    // Иглы создаёт только владелец, остальные участники увидят обычные синхронизированные снаряды.
+    // Общий переход фазы запускает ускорение на сервере и у наблюдателей.
     private void LeaveSpirit()
     {
         if (hadWings && Wears(Relic.ProcessionWings)) PhaseExit = 22;
-        // Снятие брони прерывает режим без выдачи залпа и временного усиления.
+        // Снятие брони прерывает режим без временных усилений.
         bool completed = PhaseArmor.WornBy(Player) == Clock.Armor &&
             Player.GetModPlayer<PhasePlayer>().EquippedDuration > 0;
         if (completed && VeilLeft && KeepsVeil)
         {
-            State.EchoLeft = hadClock ? DebtWindow : EchoWindow;
-            if (Owner && !hadClock) Player.AddBuff(ModContent.BuffType<SpiritAfterglow>(), EchoWindow);
-            VeilFade = 28;
-            if (Owner) Needles();
+            State.EchoLeft = EchoWindow(Info(veilAtEntry).Rank);
+            if (Owner && !hadClock) Player.AddBuff(ModContent.BuffType<SpiritAfterglow>(), State.EchoLeft);
+            State.EscapeLeft = EscapeTicks;
+            if (Owner) Player.AddBuff(ModContent.BuffType<VeilStep>(), EscapeTicks);
+            if (!Main.dedServ && Shows(veilAtEntry))
+            {
+                // Один снимок в точке выхода. При остановке сдвигаем мираж вбок,
+                // чтобы игрок не закрывал его собой. За бегущим игроком он не следует.
+                FreezePose();
+                exitOrigin = Player.Center;
+                bool moving = Math.Abs(Player.velocity.X) > .5f;
+                int side = moving ? Math.Sign(Player.velocity.X) : Player.direction;
+                exitDrift = new Vector2(-side * (moving ? 5f : 20f), -Player.gravDir * 4f);
+                VeilFade = ShadowTicks;
+            }
         }
         VeilLeft = false;
         if (completed && hadClock && Wears(Relic.TemplePendulum))
@@ -154,44 +187,20 @@ public sealed partial class RelicPlayer
         hadClock = hadWings = false;
     }
 
-    // Три ближайшие цели без сортировки всего мира. Если рядом только один враг, все иглы летят в него.
-    private void Needles()
-    {
-        int rank = Info(veilAtEntry).Rank;
-        int limit = NeedlesFor(rank);
-        Span<int> near = stackalloc int[limit];
-        int count = 0;
-        foreach (NPC n in Main.ActiveNPCs)
-        {
-            // В бою выбираем врагов. Манекен служит запасной целью только на тренировке.
-            if (!n.CanBeChasedBy() || n.type == NPCID.TargetDummy ||
-                n.DistanceSQ(VeilOrigin) > NeedleRange * NeedleRange) continue;
-            int k = count;
-            while (k > 0 && Main.npc[near[k - 1]].DistanceSQ(VeilOrigin) > n.DistanceSQ(VeilOrigin))
-            {
-                if (k < limit) near[k] = near[k - 1];
-                k--;
-            }
-            if (k < limit) near[k] = n.whoAmI;
-            count = Math.Min(limit, count + 1);
-        }
-        if (count == 0 && limit > 0)
-            foreach (NPC n in Main.ActiveNPCs)
-                if (n.type == NPCID.TargetDummy && n.DistanceSQ(VeilOrigin) <= NeedleRange * NeedleRange)
-                {
-                    near[count++] = n.whoAmI;
-                    break;
-                }
-        for (int i = 0; count > 0 && i < limit; i++)
-            Launch(Attack.Needle, VeilOrigin + Vector2.UnitY * ((i - 1) * 9), Scaled(NeedlePower(rank)), Main.npc[near[i % count]]);
-    }
-
-    // Базовый урон игл и пикирования масштабируется здесь. Для долей от удара повторное масштабирование запрещено.
+    // Пикирование по-прежнему учитывает бонусы к урону Spirit.
     private int Scaled(int damage) => Math.Max(1, (int)Player.GetTotalDamage(Spirit.Instance).ApplyTo(damage));
 
-    // Ускорение крыльев действует только в воздухе.
+    // Короткое ускорение после выхода не требует крыльев и не умножает текущую скорость каждый тик.
     public override void PostUpdateRunSpeeds()
     {
+        if (!inPhase && State.EscapeLeft > 0 && KeepsVeil && Free)
+        {
+            float factor = 1f + EscapePercent(Info(veilAtEntry).Rank) / 100f;
+            Player.maxRunSpeed *= factor;
+            Player.accRunSpeed *= factor;
+            Player.runAcceleration *= factor;
+            Player.runSlowdown *= factor;
+        }
         // Бонус скорости в воздухе действует поверх текущих пределов бега Terraria.
         if (!Free || !Wears(Relic.ProcessionWings) || Grounded) return;
         Player.maxRunSpeed *= 1f + AirSpeed;
@@ -253,7 +262,6 @@ public sealed partial class RelicPlayer
         UpdateCloth();
         bool moving = Player.velocity.LengthSquared() > .1f;
         Still = moving || !ground ? 0 : Math.Min(Still + 1, 3600);
-        trailLag = Vector2.Lerp(trailLag, -Player.velocity * .7f, .13f);
         // При смене снаряжения и езде не переносим прерванные взлёт и посадку.
         bool flying = Free && !ground && Player.controlJump && Player.wingTime > 0;
         if (!Free || !Shows(Relic.ProcessionWings) || inPhase)

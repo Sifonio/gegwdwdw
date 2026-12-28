@@ -10,7 +10,7 @@ using static gegwdwdw.RelicBalance;
 namespace gegwdwdw;
 
 // Эти числа передаются в ai[0] снаряда. Линза создаёт до трёх самостоятельных осколков.
-internal enum Attack { Wisp, Bell, Needle, Lens, Shard, Crossout, Verdict, Cathedral }
+internal enum Attack { Wisp = 0, Lens = 3, Shard, Crossout, Verdict, Cathedral }
 
 // Формирование дополнительных атак от имени владельца экипировки.
 public sealed partial class RelicPlayer
@@ -22,7 +22,6 @@ public sealed partial class RelicPlayer
         Vector2 v = Vector2.Zero;
         if (kind == Attack.Wisp)
             v = (target.Center - center).SafeNormalize(Vector2.UnitX) * 7f - Vector2.UnitY * Player.gravDir * 4f;
-        if (kind == Attack.Needle) v = (target.Center - center).SafeNormalize(Vector2.UnitX) * 13f;
         // Вторая сетевая ячейка хранит и номер цели, и число осколков линзы.
         // Размер залпа больше не вытесняет номер NPC. ai[2] остаётся возрастом снаряда.
         int slot = target?.whoAmI ?? -1;
@@ -83,11 +82,11 @@ public sealed class RelicStrike : ModProjectile
     // Длительность показа независима от тика нанесения урона. Время суда включает последний разрез.
     private int Lifetime => Kind switch
     {
-        Attack.Wisp => 80, Attack.Needle => 90, Attack.Bell => 39, Attack.Lens => 42,
+        Attack.Wisp => 80, Attack.Lens => 42,
         Attack.Shard => 22, Attack.Crossout => 48, Attack.Verdict => LastSlash + 8, _ => 48
     };
 
-    // Сгусток преследует противника. Колокол и линза остаются у цели до срабатывания.
+    // Сгусток преследует противника. Линза остаётся у цели до срабатывания.
     public override void AI()
     {
         Projectile.ai[2]++;
@@ -104,22 +103,22 @@ public sealed class RelicStrike : ModProjectile
         }
         Projectile.tileCollide = Kind == Attack.Wisp;
         if (Kind == Attack.Verdict) Projectile.localNPCHitCooldown = SlashInterval;
-        if (Kind == Attack.Wisp || Kind == Attack.Needle)
+        if (Kind == Attack.Wisp)
         {
             // Начальный изгиб создаёт скорость при выстреле. Коррекция на каждом тике приводит огонёк к цели.
             if (Target is NPC npc)
             {
                 Vector2 dir = (npc.Center - Projectile.Center).SafeNormalize(Vector2.UnitX);
-                Projectile.velocity = Vector2.Lerp(Projectile.velocity, dir * (Kind == Attack.Wisp ? 10f : 14f), .22f);
+                Projectile.velocity = Vector2.Lerp(Projectile.velocity, dir * 10f, .22f);
             }
             if (!Main.dedServ && Age % 3 == 0)
                 Dust.NewDustPerfect(Projectile.Center, DustID.TintableDustLighted,
                     -Projectile.velocity * .08f, 90, Color.Aquamarine, .68f).noGravity = true;
         }
-        // Фиксируем центр волны и точку раскола только после подготовки.
+        // Фиксируем точку раскола только после подготовки.
         // Иначе бегущий противник успевал покинуть зону, даже когда эффект был виден.
         bool follows = Kind is Attack.Crossout or Attack.Verdict ||
-            Kind == Attack.Lens && Age <= LensWait || Kind == Attack.Bell && Age <= 12;
+            Kind == Attack.Lens && Age <= LensWait;
         if (follows && Target is NPC moving) Projectile.Center = moving.Center;
         // Каждый осколок корректирует курс до встречи. Ограничение скорости исключает
         // скачок через карту, если противник мгновенно переместился.
@@ -130,11 +129,14 @@ public sealed class RelicStrike : ModProjectile
         }
         if (Kind == Attack.Lens && Age == LensWait && Projectile.owner == Main.myPlayer) Split();
         if (Main.dedServ) return;
-        // Короткое послезвучие синхронизировано с ударом языка по стенке колокола.
-        if ((Kind == Attack.Bell && Age == 12) || (Kind == Attack.Cathedral && Age == 22))
-            SoundEngine.PlaySound(new SoundStyle("gegwdwdw/Relics/Sounds/Requiem") { Pitch = Kind == Attack.Bell ? 0f : -.25f, Volume = .72f, MaxInstances = 3 }, Projectile.Center);
+        // Отдельный звук удара крыльями.
+        if (Kind == Attack.Cathedral && Age == 22)
+            SoundEngine.PlaySound(new SoundStyle("gegwdwdw/Relics/Sounds/Requiem")
+                { Pitch = -.25f, Volume = .72f, MaxInstances = 3 }, Projectile.Center);
+        // Звук принадлежит линзе, а не каждому из её осколков.
         if (Kind == Attack.Lens && Age == LensWait)
-            SoundEngine.PlaySound(SoundID.Shatter with { Volume = .48f }, Projectile.Center);
+            SoundEngine.PlaySound(new SoundStyle("gegwdwdw/Relics/Sounds/PrismFlutter")
+                { Volume = .32f, Pitch = Main.rand.NextFloat(-.04f, .04f), MaxInstances = 2 }, Projectile.Center);
     }
 
     // Общий счётчик живёт столько же, сколько все дочерние снаряды этого залпа.
@@ -156,11 +158,10 @@ public sealed class RelicStrike : ModProjectile
         }
     }
 
-    // Линза полностью декоративна. Радиальные волны активны по одному тику, суд ровно семь раз.
+    // Линза полностью декоративна. Удар крыльями активен один тик, суд ровно семь раз.
     public override bool? CanDamage() => Kind switch
     {
         Attack.Lens => false,
-        Attack.Bell => Age == 12 ? null : false,
         Attack.Cathedral => Age == 22 ? null : false,
         Attack.Crossout => Age == 18 ? null : false,
         Attack.Verdict => SlashAt(Age) ? null : false,
@@ -170,8 +171,8 @@ public sealed class RelicStrike : ModProjectile
     // Прямоугольник цели может пересекать границу круга, даже когда его центр снаружи.
     public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
     {
-        if (Kind is not (Attack.Bell or Attack.Cathedral)) return null;
-        int radius = Kind == Attack.Bell ? BellRadius : DiveRadius;
+        if (Kind != Attack.Cathedral) return null;
+        const int radius = DiveRadius;
         return Vector2.DistanceSquared(Projectile.Center, targetHitbox.ClosestPointInRect(Projectile.Center)) <= radius * radius;
     }
 
@@ -192,11 +193,11 @@ public sealed class RelicStrike : ModProjectile
         modifiers.DamageVariationScale *= 0;
     }
 
-    // Считаем только подтверждённое попадание. Огонёк, игла и кристалл одноразовые.
+    // Считаем только подтверждённое попадание. Огонёк и кристалл одноразовые.
     public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
     {
         if (Kind == Attack.Shard && volley != null) volley[target.whoAmI]++;
-        if (Kind is Attack.Wisp or Attack.Needle or Attack.Shard) Projectile.Kill();
+        if (Kind is Attack.Wisp or Attack.Shard) Projectile.Kill();
     }
 
     // Локальные искры не передаются по сети. За один осколок создаётся всего три частицы.

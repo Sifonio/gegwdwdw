@@ -6,9 +6,9 @@ namespace gegwdwdw;
 // Все накопления принадлежат конкретному игроку. Снятие предмета не обнуляет внутренний откат.
 internal sealed class RelicState
 {
-    internal int Heart, HeartLock, RingsLit, BellLock, LensLock, CrossoutLock;
+    internal int Heart, HeartLock, HeartFlash, LensLock, CrossoutLock;
     internal int Witnesses, VerdictLock, EyeLock, DiveLock;
-    internal int EchoLeft, BorrowLeft, BorrowLock, Refunded;
+    internal int EchoLeft, EscapeLeft, BorrowLeft, BorrowLock, Refunded;
     internal int LastTarget = -1;
     private bool training;
 
@@ -29,8 +29,9 @@ internal sealed class RelicState
     // Вызывается один раз в игровой тик. Время истекает и у последней атакованной цели.
     internal void Advance()
     {
-        Tick(ref HeartLock); Tick(ref BellLock); Tick(ref LensLock);
+        Tick(ref HeartLock); Tick(ref HeartFlash); Tick(ref LensLock);
         Tick(ref CrossoutLock); Tick(ref EyeLock); Tick(ref VerdictLock); Tick(ref DiveLock);
+        Tick(ref WardRise); Tick(ref WardFade); Tick(ref EscapeLeft);
         Tick(ref EchoLeft); Tick(ref BorrowLeft); Tick(ref BorrowLock);
         if (LastTarget < 0) return;
         bool any = false;
@@ -76,24 +77,44 @@ internal sealed class RelicState
         if (Heart < hits - 1) { Heart++; return false; }
         if (HeartLock != 0) return false;
         Heart = 0;
-        HeartLock = HeartDelay;
+        HeartLock = HeartDelay(rank);
+        if (rank == 4) HeartFlash = HeartFrames;
         return true;
     }
 
-    // Первая же атака по противнику выпускает волну. Кольца показывают восстановление.
-    internal bool Chime()
+    // Состояния 0..11 показывают прогресс, 12 — ровно один готовый щит.
+    // Два коротких таймера служат только для появления и рассеивания оболочки.
+    internal int WardHits { get; private set; }
+    internal int WardRise, WardFade;
+    internal bool WardReady => WardHits == WardGoal;
+
+    internal void SetWardHits(int hits)
     {
-        if (BellLock > 0) return false;
-        RingsLit = 0;
-        BellLock = BellDelay;
-        return true;
+        hits = Math.Clamp(hits, 0, WardGoal);
+        if (hits == WardHits) return;
+        if (hits == WardGoal)
+        {
+            WardRise = WardTransition;
+            WardFade = 0;
+        }
+        else if (WardReady)
+        {
+            WardRise = 0;
+            WardFade = WardTransition;
+        }
+        WardHits = hits;
+    }
+
+    internal void ClearWard()
+    {
+        WardHits = WardRise = WardFade = 0;
     }
 
     // Вызывается только на критическом ударе. После одного залпа действует общий откат.
-    internal bool Refract()
+    internal bool Refract(int rank)
     {
         if (LensLock != 0) return false;
-        LensLock = LensDelay;
+        LensLock = LensDelay(rank);
         return true;
     }
 
@@ -107,7 +128,7 @@ internal sealed class RelicState
         line.Left = Memory;
         if (line.Count == Letters && rank < 5 && CrossoutLock == 0)
         {
-            CrossoutLock = CrossoutDelay;
+            CrossoutLock = CrossoutDelay(rank);
             line = default;
             return true;
         }
@@ -115,7 +136,7 @@ internal sealed class RelicState
         return false;
     }
 
-    // Одна атака по толпе даёт максимум одного свидетеля за четверть секунды.
+    // Одна атака по толпе даёт максимум одного свидетеля за полсекунды.
     // Седьмое попадание уже выпускает разрезы. На откате заряды не набираются.
     internal bool Witness()
     {

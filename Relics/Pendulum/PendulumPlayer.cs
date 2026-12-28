@@ -88,7 +88,7 @@ public sealed partial class PendulumPlayer : ModPlayer
 
     // Один общий хук tModLoader для ударов оружием, снарядов, миньонов и Spirit.
     // Множитель применяется после защиты цели. SourceDamage остаётся исходным, поэтому
-    // волна и осколки, рассчитанные из него, не получают двойное усиление.
+    // сгустки и осколки, рассчитанные из него, не получают двойное усиление.
     public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
     {
         if (Empowered && !target.friendly) modifiers.FinalDamage *= HitMultiplier;

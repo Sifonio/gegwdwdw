@@ -6,7 +6,6 @@ Mods: {
 			Title: Hour of Reckoning [{0}]
 			Summary: All classes • ×{0} damage against enemies, 0 defense for {1}s. Cooldown {2}s.
 			Risk: Unequipping ends the bonus early. Defense stays at zero until the timer ends.
-			WaveOnly: The shockwave requires Spirit damage. Hour of Reckoning works with any class.
 			Price: Zero defense. Damage against enemies is multiplied by {0}.
 			Forfeit: Damage bonus lost. Defense stays at zero until the timer ends.
 			Running: "{0}s of bonus damage left"
@@ -30,12 +29,17 @@ Mods: {
 			Glass: Shards • {0}
 			Book: Marks on last target • {0} of 3
 			Crossout: Ink stroke • {0}
-			Bell: Shockwave • {0}
+			WardHits: Ward charge • {0} of {1}
+			WardReady: Ward active until the next hit
+			WardWeapon: Land Spirit hits to charge the ward
+			Ward: Wards do not stack. Switching bells resets the charge.
+			Step: Ghost Step • {0}
+			StepSpeed: +{0}% movement speed
 			Judgment: Seven Witnesses • {0} of 7
 			Court: Seven Witnesses • {0}
 			Phase: Spirit Mode • {0}
 			Inside: In Spirit Mode • {0}
-			Power: Exit bonus • {0}
+			Power: Spirit damage bonus • {0}
 			Echo: Spirit damage increased by {0}% after leaving Spirit Mode
 			Dive: Landing slam • {0}
 			Shift: Hold Shift for details
@@ -54,7 +58,7 @@ Mods: {
 				'''
 			Clock:
 				'''
-				The shockwave hits all enemies within 5 tiles.
+				Hour of Reckoning works with any class.
 				Hitting an enemy refunds 0.5 s once every 0.75 s.
 				Maximum 3 s per exit. Training dummies grant no refund.
 				Replaces the Veil and Bell branches.
@@ -68,7 +72,7 @@ Mods: {
 			Veil:
 				'''
 				Finish the mode wearing the same armor and accessory.
-				Needles seek targets within 50 tiles of the starting point.
+				Reduces enemy aggression toward you for 3 s after leaving.
 				'''
 			Pages:
 				'''
@@ -77,6 +81,11 @@ Mods: {
 				'''
 			Minimum: Combined relic damage bonuses add at least 1 weapon damage.
 			Stack: Only the highest item in each branch applies.
+			BellPair:
+				'''
+				The Rusty Clapper and Bell Ringer’s Shell work together.
+				The Bell of Stillness, Tongue of the Silent Bell or Pendulum replaces both.
+				'''
 			PagePair:
 				'''
 				The Page and Quill work together.
@@ -91,7 +100,7 @@ Mods: {
 					'''
 					+1 Spirit weapon damage
 					Every fourth Spirit hit fires a homing wisp
-					Wisps deal 30% of the hit’s damage. Cooldown 0.75 s
+					Wisps deal 20% of the hit’s damage. Cooldown 1.5 s
 					'''
 			}
 
@@ -101,7 +110,7 @@ Mods: {
 					'''
 					+2 Spirit weapon damage
 					Every third Spirit hit fires a homing wisp
-					Wisps deal 40% of the hit’s damage. Cooldown 0.75 s
+					Wisps deal 25% of the hit’s damage. Cooldown 1.25 s
 					'''
 			}
 
@@ -111,7 +120,7 @@ Mods: {
 					'''
 					+5% Spirit damage and 3 additional damage
 					Every third Spirit hit fires a homing wisp
-					Wisps deal 50% of the hit’s damage. Cooldown 0.75 s
+					Wisps deal 30% of the hit’s damage. Cooldown 1 s
 					'''
 			}
 
@@ -120,8 +129,8 @@ Mods: {
 				Tooltip:
 					'''
 					+5% Spirit critical strike chance
-					A Spirit critical hit fires one shard for 40%
-					Shard damage is based on the original hit. Cooldown 1.5 s
+					A Spirit critical hit fires one shard for 30%
+					Shard damage is based on the original hit. Cooldown 3 s
 					'''
 			}
 
@@ -132,7 +141,7 @@ Mods: {
 					+7% Spirit critical strike chance
 					Spirit critical strikes deal 5% more damage
 					A Spirit critical hit fires two shards for 30% each
-					Shard damage is based on the original hit. Cooldown 1.5 s
+					Shard damage is based on the original hit. Cooldown 2.5 s
 					'''
 			}
 
@@ -143,7 +152,7 @@ Mods: {
 					+9% Spirit critical strike chance
 					Spirit critical strikes deal 10% more damage
 					A Spirit critical hit fires three shards for 30% each
-					Shard damage is based on the original hit. Cooldown 1.5 s
+					Shard damage is based on the original hit. Cooldown 2 s
 					'''
 			}
 
@@ -161,9 +170,9 @@ Mods: {
 				Tooltip:
 					'''
 					Spirit hits mark the enemy for 4 s
-					Each mark increases further Spirit hit damage by 2%
+					Each mark increases further Spirit hit damage by 1%
 					At 3 marks the next hit consumes them and calls an ink stroke
-					The ink stroke deals 25% of the hit’s damage. Cooldown 1 s
+					The ink stroke deals 15% of the hit’s damage. Cooldown 3 s
 					'''
 			}
 
@@ -174,9 +183,9 @@ Mods: {
 					+6% Spirit damage
 					+6 Spirit armor penetration
 					Spirit hits apply one mark for 4 s, critical hits apply two
-					Each mark increases further Spirit hit damage by 4%
+					Each mark increases further Spirit hit damage by 2%
 					At 3 marks the next hit consumes them and calls an ink stroke
-					The ink stroke deals 45% of the hit’s damage. Cooldown 1 s
+					The ink stroke deals 20% of the hit’s damage. Cooldown 2.5 s
 					'''
 			}
 
@@ -187,9 +196,9 @@ Mods: {
 					+7% Spirit damage
 					+10 Spirit armor penetration
 					Spirit hits apply one mark for 4 s, critical hits apply two
-					Each mark increases further Spirit hit damage by 5%
+					Each mark increases further Spirit hit damage by 4%
 					At 3 marks the next hit consumes them and calls an ink stroke
-					The ink stroke deals 60% of the hit’s damage. Cooldown 1 s
+					The ink stroke deals 30% of the hit’s damage. Cooldown 2 s
 					'''
 			}
 
@@ -199,8 +208,8 @@ Mods: {
 					'''
 					+2 defense and +5% Spirit damage
 					4% shorter Spirit Mode cooldown
-					Leaving Spirit Mode fires a needle for 12 base damage
-					Gain another 12% Spirit damage for 5 s after leaving
+					Gain 20% movement speed for 3 s after leaving Spirit Mode
+					Gain another 8% Spirit damage for 2.5 s after leaving
 					'''
 			}
 
@@ -209,9 +218,9 @@ Mods: {
 				Tooltip:
 					'''
 					+4 defense and +7% Spirit damage
-					Spirit Mode lasts 0.2 s longer and has a 6% shorter cooldown
-					Leaving Spirit Mode fires 2 needles for 16 base damage each
-					Gain another 16% Spirit damage for 5 s after leaving
+					Spirit Mode lasts 1 s longer and has a 6% shorter cooldown
+					Gain 25% movement speed for 3 s after leaving Spirit Mode
+					Gain another 10% Spirit damage for 3.5 s after leaving
 					'''
 			}
 
@@ -220,20 +229,23 @@ Mods: {
 				Tooltip:
 					'''
 					+6 defense and +9% Spirit damage
-					Spirit Mode lasts 0.3 s longer and has a 10% shorter cooldown
-					Leaving Spirit Mode fires 3 needles for 25 base damage each
-					Gain another 20% Spirit damage for 5 s after leaving
+					Spirit Mode lasts 1.5 s longer and has a 10% shorter cooldown
+					Gain 30% movement speed for 3 s after leaving Spirit Mode
+					Gain another 12% Spirit damage for 4.5 s after leaving
 					'''
 			}
 
 			RustClapper: {
 				DisplayName: Rusty Clapper
+				Tooltip: +3% Spirit attack speed
+			}
+
+			BellShell: {
+				DisplayName: Bell Ringer’s Shell
 				Tooltip:
 					'''
-					+4% Spirit attack speed
-					The first Spirit hit sends a shockwave through the target
-					Hits all enemies within 5 tiles for 35% of the hit’s damage
-					Cooldown 2 s. Three lights mean the wave is ready
+					12 Spirit hits form a spectral ward
+					The ward reduces damage from the next hit by 15%
 					'''
 			}
 
@@ -242,9 +254,8 @@ Mods: {
 				Tooltip:
 					'''
 					+6% Spirit attack speed
-					The first Spirit hit sends a shockwave through the target
-					Hits all enemies within 5 tiles for 55% of the hit’s damage
-					Cooldown 2 s. Three lights mean the wave is ready
+					12 Spirit hits form a spectral ward
+					The ward reduces damage from the next hit by 20%
 					'''
 			}
 
@@ -253,9 +264,8 @@ Mods: {
 				Tooltip:
 					'''
 					+8% Spirit attack speed
-					The first Spirit hit sends a shockwave through the target
-					Hits all enemies within 5 tiles for 80% of the hit’s damage
-					Cooldown 2 s. Three lights mean the wave is ready
+					12 Spirit hits form a spectral ward
+					The ward reduces damage from the next hit by 25%
 					'''
 			}
 
@@ -266,7 +276,7 @@ Mods: {
 					+10% Spirit damage, +7% crit chance and +10 armor penetration
 					Every seventh Spirit hit calls the Seven Witnesses
 					Strikes the target 7 times for 30% of the hit’s damage each
-					One charge per 0.25 s. Cooldown 8 s after triggering
+					One charge per 0.5 s. Cooldown 8 s after triggering
 					Also grants the Heart’s wisps, the Eye’s shards and the Ledger’s marks
 					'''
 			}
@@ -275,12 +285,13 @@ Mods: {
 				DisplayName: Pendulum of the Sunken Temple
 				Tooltip:
 					'''
-					+6 defense, +10% Spirit damage and attack speed
-					Spirit hits trigger a 90% damage shockwave every 2 s
-					Spirit Mode lasts 0.4 s longer and has a 15% shorter cooldown
-					Leaving fires 3 needles for 32 base damage each
-					Gain an extra 24% Spirit damage for 6 s
-					During this time waves deal 135% and hits shorten the mode cooldown
+					+8 defense, +10% Spirit damage and attack speed
+					12 Spirit hits form a spectral ward
+					The ward reduces damage from the next hit by 25%
+					Spirit Mode lasts 2 s longer and has a 15% shorter cooldown
+					Gain 35% movement speed for 3 s after leaving Spirit Mode
+					Gain another 15% Spirit damage for 5 s after leaving
+					During those 5 s, Spirit hits shorten the cooldown
 					'''
 			}
 
@@ -329,6 +340,11 @@ Mods: {
 				Description: Defense remains at zero until the effect expires.
 			}
 
+			VeilStep: {
+				DisplayName: Ghost Step
+				Description: Increased movement speed
+			}
+
 			SpiritAfterglow: {
 				DisplayName: Afterglow
 				Description: Increased Spirit damage after leaving Spirit Mode
@@ -336,7 +352,7 @@ Mods: {
 
 			BorrowedTime: {
 				DisplayName: Borrowed Time
-				Description: +24% Spirit damage. Waves deal 135%. Hits on enemies refund up to 3 s of cooldown.
+				Description: +15% Spirit damage. Spirit hits on enemies refund up to 3 s of cooldown.
 			}
 		}
 

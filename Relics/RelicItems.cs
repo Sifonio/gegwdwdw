@@ -48,6 +48,7 @@ public abstract class RelicItem : ModItem
         Relic.LostShroud => (32, 32, 16, ItemRarityID.Orange),
         Relic.MourningVeil => (34, 36, 24, ItemRarityID.LightPurple),
         Relic.RustClapper => (24, 24, 8, ItemRarityID.Blue),
+        Relic.BellShell => (28, 28, 8, ItemRarityID.Blue),
         Relic.StillBell => (32, 32, 16, ItemRarityID.Orange),
         Relic.SilentClapper => (28, 38, 24, ItemRarityID.Pink),
         Relic.AbsentCrown => (50, 48, 36, ItemRarityID.Cyan),
@@ -209,6 +210,11 @@ public sealed class RustClapper : RelicItem
 {
     // Связывает предмет с параметрами и графикой в каталоге 18_RustClapper.
     internal override Relic Id => Relic.RustClapper;
+}
+// Корпус звонаря. Отдельная базовая часть колокола без прибавки к скорости.
+public sealed class BellShell : RelicItem
+{
+    internal override Relic Id => Relic.BellShell;
 }
 // Колокол безмолвия. Характеристики и приоритет задаёт RelicBalance.
 public sealed class StillBell : RelicItem

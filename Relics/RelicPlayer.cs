@@ -41,7 +41,7 @@ public sealed partial class RelicPlayer : ModPlayer
     // Результат выбирается по маске всех слотов. Работает и до PostUpdateEquips при запросе фазы.
     internal int Rank(Branch family) => Info(Select(equipped, family)).Rank;
     // Храним прошлые ранги для сброса зарядов именно той ветви, которая изменилась.
-    private readonly record struct Loadout(int Pulse, int Book);
+    private readonly record struct Loadout(int Pulse, int Book, int Bell);
     private Loadout last;
     // Добавляем видимость без выдачи боевых свойств.
     internal void Show(Relic id) => visible |= Bit(id);
@@ -75,7 +75,7 @@ public sealed partial class RelicPlayer : ModPlayer
     {
         ResetEffects();
         State.Advance();
-        State.EchoLeft = State.BorrowLeft = 0;
+        State.EchoLeft = State.EscapeLeft = State.BorrowLeft = 0;
         ClearAbsent();
         ClearMotion();
     }
@@ -111,16 +111,13 @@ public sealed partial class RelicPlayer : ModPlayer
         }
     }
 
-    // При смене ступени заряд исчезает, время ожидания остаётся. Нельзя подготовить дешёвое
-    // срабатывание на находке, а потом потратить его на финальной вещи.
+    // При смене ступени заряд исчезает, остальные таймеры продолжают идти.
     private void ClearAbsent()
     {
-        var next = new Loadout(Rank(Branch.Pulse), Rank(Branch.Book));
-        if (next.Pulse != last.Pulse || next.Pulse == 0) State.Heart = 0;
-        // Кольца перезарядки синхронизируются от владельца. Они не влияют на урон.
-        if (Rank(Branch.Bell) == 0) State.RingsLit = 0;
-        else if (Owner) State.RingsLit = Rings * (BellDelay - State.BellLock) / BellDelay;
-        if (!KeepsVeil) State.EchoLeft = 0;
+        var next = new Loadout(Rank(Branch.Pulse), Rank(Branch.Book), Rank(Branch.Bell));
+        if (next.Pulse != last.Pulse || next.Pulse == 0) State.Heart = State.HeartFlash = 0;
+        if (next.Bell == 0 || (Owner && next.Bell != last.Bell)) State.ClearWard();
+        if (!KeepsVeil) State.EchoLeft = State.EscapeLeft = VeilFade = 0;
         if (next.Book != last.Book || next.Book == 0) State.CloseBook();
         else if (State.LastTarget >= 0)
         {
@@ -131,6 +128,20 @@ public sealed partial class RelicPlayer : ModPlayer
         last = next;
         if (!Wears(Relic.AbsentCrown)) State.Witnesses = 0;
         if (!Wears(Relic.TemplePendulum)) State.BorrowLeft = 0;
+    }
+
+    // Итоговый урон любого попадания, независимо от его источника. До OnHurt
+    // защита остаётся готовой, поэтому уклонение и неуязвимость не тратят её.
+    public override void ModifyHurt(ref Player.HurtModifiers modifiers)
+    {
+        if (Owner && State.WardReady && !Clock.Active)
+            modifiers.FinalDamage *= 1f - WardReduction(last.Bell);
+    }
+
+    public override void OnHurt(Player.HurtInfo info)
+    {
+        if (Owner && State.WardReady && !Clock.Active && info.Damage > 0)
+            State.SetWardHits(0);
     }
 
     // Фильтр общий для изменения урона и последующих событий. EchoStrike проходит как Spirit.
@@ -187,12 +198,12 @@ public sealed partial class RelicPlayer : ModPlayer
             RequestRefund();
 
         // Для каждой ветви выбираем один ранг. Ношение компонентов вместе с финалом
-        // не даёт второй волны, дополнительных осколков или повторной прибавки урона.
+        // не даёт второго щита, дополнительных осколков или повторной прибавки урона.
         int heart = Rank(Branch.Pulse), glass = Rank(Branch.Glass);
         int book = Rank(Branch.Book), bell = Rank(Branch.Bell);
         if (heart > 0 && State.Pulse(heart))
             Launch(Attack.Wisp, Player.Center, Portion(source, Spark(heart)), target);
-        if (glass > 0 && hit.Crit && State.Refract())
+        if (glass > 0 && hit.Crit && State.Refract(glass))
             Launch(Attack.Lens, target.Center, Portion(source, Shard(glass)), target, Pieces(glass));
         if (book > 0 && State.WriteName(target.whoAmI, RelicTarget.Serial(target), hit.Crit, book))
         {
@@ -200,8 +211,8 @@ public sealed partial class RelicPlayer : ModPlayer
             if (!Main.dedServ && Shows(BookSource)) target.GetGlobalNPC<RelicTarget>().MarkSpent(BookSource);
             Launch(Attack.Crossout, target.Center, Portion(source, Crossout(book)), target);
         }
-        if (bell > 0 && State.Chime())
-            Launch(Attack.Bell, target.Center, Portion(source, Wave(bell, State.BorrowLeft > 0)), target);
+        if (bell > 0 && !State.WardReady)
+            State.SetWardHits(State.WardHits + 1);
         if (Wears(Relic.AbsentCrown) && State.Witness())
             Launch(Attack.Verdict, target.Center, Portion(source, SlashDamage), target);
     }

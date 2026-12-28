@@ -90,12 +90,11 @@ public sealed class RelicArt : ModSystem
     {
         Vector2 center = point - Main.screenPosition;
         if (center.X < -160 || center.Y < -160 || center.X > Main.screenWidth + 160 || center.Y > Main.screenHeight + 160) return;
-        if (kind is Attack.Wisp or Attack.Needle or Attack.Shard)
+        if (kind is Attack.Wisp or Attack.Shard)
         {
             var (id, part) = kind switch
             {
                 Attack.Wisp => (Relic.HollowHeart, "Wisp"),
-                Attack.Needle => (Relic.MourningVeil, "VeilNeedle"),
                 _ => (Relic.GlassOculus, "Shard")
             };
             float angle = speed.ToRotation() - (kind == Attack.Shard ? MathHelper.PiOver2 : 0f);
@@ -115,7 +114,6 @@ public sealed class RelicArt : ModSystem
         // Для линзы фаза разлёта начинается только в момент Split, у суда — в момент первого разреза.
         var (item, effect, frames) = kind switch
         {
-            Attack.Bell => (Relic.SilentClapper, "Requiem", 13),
             Attack.Lens => (Relic.GlassOculus, "Refraction", 30),
             Attack.Verdict => (Relic.AbsentCrown, "SevenWitnesses", 36),
             _ => (Relic.ProcessionWings, "CathedralFall", 36)

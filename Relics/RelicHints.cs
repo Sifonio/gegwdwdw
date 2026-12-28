@@ -34,6 +34,7 @@ public sealed partial class RelicPlayer
         Node node = Info(id);
         Branch branch = node.Family;
         bool veil = branch is Branch.Veil or Branch.Pendulum;
+        bool bell = branch is Branch.Bell or Branch.Pendulum;
         // Активное умение не требует брони или оружия Spirit. Показываем его и у предмета в сумке.
         var hour = Player.GetModPlayer<PendulumPlayer>();
         if (branch == Branch.Pendulum)
@@ -54,9 +55,12 @@ public sealed partial class RelicPlayer
         else
         {
             Add(Hint("Active"), good);
-            // Если герой держит инструмент или оружие другого класса, поясняем причину отсутствия атак.
-            if (branch != Branch.Page && !Player.HeldItem.DamageType.CountsAsClass(Spirit.Instance))
-                Add(branch == Branch.Pendulum ? PendulumRules.Text("WaveOnly") : Hint("Hold"), warning);
+            if (!Player.HeldItem.DamageType.CountsAsClass(Spirit.Instance))
+            {
+                if (bell && !State.WardReady) Add(Hint("WardWeapon"), warning);
+                else if (branch is Branch.Pulse or Branch.Book or Branch.Glass or Branch.Crown)
+                    Add(Hint("Hold"), warning);
+            }
             switch (branch)
             {
                 case Branch.Pulse:
@@ -77,7 +81,8 @@ public sealed partial class RelicPlayer
                     break;
                 case Branch.Bell:
                 case Branch.Pendulum:
-                    Add(Hint("Bell", TimeLeft(State.BellLock)), note);
+                    if (State.WardReady) Add(Hint("WardReady"), good);
+                    else Add(Hint("WardHits", State.WardHits, WardGoal), note);
                     break;
                 case Branch.Flight:
                     Add(Hint("Dive", TimeLeft(State.DiveLock)), note);
@@ -90,6 +95,7 @@ public sealed partial class RelicPlayer
                 else if (hour.Active) Add(PendulumRules.Text("SpiritLock"), warning);
                 else if (Clock.Active) Add(Hint("Inside", TimeLeft(Clock.ActiveLeft)), good);
                 else Add(Hint("Phase", TimeLeft(Clock.CooldownLeft)), note);
+                if (veil && State.EscapeLeft > 0) Add(Hint("Step", TimeLeft(State.EscapeLeft)), good);
                 if (veil && State.EchoLeft > 0) Add(Hint("Power", TimeLeft(State.EchoLeft)), good);
             }
         }
@@ -98,12 +104,14 @@ public sealed partial class RelicPlayer
         if (!expanded) { Add(Hint("Shift"), Color.LightGray); return; }
         if (node.Stats.Damage > 0) Add(Hint("Minimum"), note);
         if (id is Relic.LostPage or Relic.SpiritQuill) Add(Hint("PagePair"), note);
+        else if (id is Relic.RustClapper or Relic.BellShell) Add(Hint("BellPair"), note);
         else if (node.Rank < 5) Add(Hint("Stack"), note);
         if (branch == Branch.Book) Add(Hint("Pages"), note);
+        if (bell) Add(Hint("Ward"), note);
         if (veil) Add(Hint("Veil"), note);
         if (branch == Branch.Crown) Add(Hint("Crown"), note);
         if (branch == Branch.Pendulum) Add(Hint("Clock"), note);
         if (branch == Branch.Flight) Add(Hint("Landing"), note);
-        if (branch is not (Branch.Veil or Branch.Flight or Branch.Page)) Add(Hint("Damage"), Color.LightGray);
+        if (branch is Branch.Pulse or Branch.Book or Branch.Glass or Branch.Crown) Add(Hint("Damage"), Color.LightGray);
     }
 }
