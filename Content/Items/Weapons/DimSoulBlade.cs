@@ -10,7 +10,7 @@ public sealed class DimSoulBlade : EchoWeapon
     public override WeaponKind Kind => WeaponKind.Sword;
 
     public override void SetDefaults() =>
-        Configure(32, 32, damage: 31, ticks: 38, knockback: 4.5f, copper: 65);
+        Configure(32, 32, damage: 39, ticks: 38, knockback: 4.5f, copper: 65);
 
     public override void AddRecipes()
     {
