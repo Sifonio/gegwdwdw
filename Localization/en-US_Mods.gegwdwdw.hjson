@@ -38,6 +38,11 @@ Items: {
 		Tooltip: ""
 	}
 
+	DeadSoul: {
+		DisplayName: Dead Soul
+		Tooltip: Dropped by enemies slain in a Graveyard
+	}
+
 	ShadowShard: {
 		DisplayName: Shadow Shard
 		Tooltip: ""

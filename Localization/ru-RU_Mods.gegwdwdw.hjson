@@ -38,6 +38,11 @@ Items: {
 		Tooltip: ""
 	}
 
+	DeadSoul: {
+		DisplayName: Умершая душа
+		Tooltip: Выпадает из врагов, убитых на кладбище
+	}
+
 	ShadowShard: {
 		DisplayName: Осколок тени
 		Tooltip: ""
