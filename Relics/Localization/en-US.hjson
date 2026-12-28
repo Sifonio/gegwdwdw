@@ -17,8 +17,6 @@ Mods: {
 			SpiritLock: Spirit Mode is locked until the price expires
 		}
 
-		NightFind.Graves: Only while the player is in a Graveyard
-
 		RelicInfo: {
 			Active: Active
 			Suppressed: Inactive. Replaced by {0}
@@ -79,11 +77,11 @@ Mods: {
 				'''
 			Minimum: Combined relic damage bonuses add at least 1 weapon damage.
 			Stack: Only the highest item in each branch applies.
-			BarkSplinter: 25% drop from Mosslings
-			GlassPupil: 20% drop from Demon Eyes
-			LostPage: 20% drop from Zombies
-			ShadowScrap: Graveyard • Ghosts, Zombies, Demon Eyes, Brides or Grooms, 1 in 3
-			RustClapper: 25% drop from Armless Bell Ringers
+			PagePair:
+				'''
+				The Page and Quill work together.
+				The Diary, Ledger or Crown replaces both effects.
+				'''
 		}
 
 		Items: {
@@ -153,7 +151,15 @@ Mods: {
 				DisplayName: Lost Page
 				Tooltip:
 					'''
+					+5% Spirit damage
 					+2 Spirit armor penetration
+					'''
+			}
+
+			SpiritQuill: {
+				DisplayName: Spirit Quill
+				Tooltip:
+					'''
 					Spirit hits mark the enemy for 4 s
 					Each mark increases further Spirit hit damage by 2%
 					At 3 marks the next hit consumes them and calls an ink stroke
@@ -165,6 +171,7 @@ Mods: {
 				DisplayName: Diary of the Departed
 				Tooltip:
 					'''
+					+6% Spirit damage
 					+6 Spirit armor penetration
 					Spirit hits apply one mark for 4 s, critical hits apply two
 					Each mark increases further Spirit hit damage by 4%
@@ -177,6 +184,7 @@ Mods: {
 				DisplayName: Ledger of Erased Names
 				Tooltip:
 					'''
+					+7% Spirit damage
 					+10 Spirit armor penetration
 					Spirit hits apply one mark for 4 s, critical hits apply two
 					Each mark increases further Spirit hit damage by 5%
@@ -255,7 +263,7 @@ Mods: {
 				DisplayName: Crown of the Absent God
 				Tooltip:
 					'''
-					+8% Spirit damage, +7% crit chance and +10 armor penetration
+					+10% Spirit damage, +7% crit chance and +10 armor penetration
 					Every seventh Spirit hit calls the Seven Witnesses
 					Strikes the target 7 times for 30% of the hit’s damage each
 					One charge per 0.25 s. Cooldown 8 s after triggering

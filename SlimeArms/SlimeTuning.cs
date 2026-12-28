@@ -9,8 +9,9 @@ internal static class SlimeTuning
 {
     // По одной строке на оружие. Порядок чисел задан выше в SlimeStats.
     internal static readonly SlimeStats Knife = new(28, 24, 2.5f, 6, 8);
-    internal static readonly SlimeStats Clot = new(40, 28, 3.5f, 4, 12);
-    internal static readonly SlimeStats Rapier = new(30, 18, 2f, 10, 5);
+    internal static readonly SlimeStats Clot = new(44, 28, 3.5f, 4, 12);
+    internal static readonly SlimeStats Rapier = new(48, 18, 2f, 10, 5);
+
     internal const int SellSilver = 25; // Цена продажи любого оружия серии.
 
     // Разрыв ветра. Обе границы задаются ПЕРЕД игроком и зеркалятся при повороте.
@@ -20,10 +21,10 @@ internal static class SlimeTuning
     internal const float KnifeLength = 37f; // Длина исходного рисунка в пикселях.
     internal const float KnifeWidth = 9f; // Толщина линии попадания клинка.
     internal const int RiftCount = 3; // Разломов в очереди, минимум один.
-    internal const float RiftDamage = .45f; // Доля урона кинжала на один разлом.
+    internal const float RiftDamage = .75f; // Доля урона кинжала на один разлом.
     internal const int RiftFrames = 40; // Число кадров по вертикали в AirFissure.png.
     internal const int RiftLife = 40; // В тиках. При 40 каждый кадр виден один тик.
-    internal const float RiftSpeed = 240f / RiftLife; // Полный полёт на 15 блоков.
+    internal const float RiftSpeed = 280f / RiftLife; // Полный полёт на 15 блоков.
     internal const int RiftSize = 20; // Сторона области попадания разлома.
 
     // Поглощающий сгусток. Clot.Ticks выше задаёт паузу урона по одной цели.

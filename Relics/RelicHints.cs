@@ -55,7 +55,7 @@ public sealed partial class RelicPlayer
         {
             Add(Hint("Active"), good);
             // Если герой держит инструмент или оружие другого класса, поясняем причину отсутствия атак.
-            if (!Player.HeldItem.DamageType.CountsAsClass(Spirit.Instance))
+            if (branch != Branch.Page && !Player.HeldItem.DamageType.CountsAsClass(Spirit.Instance))
                 Add(branch == Branch.Pendulum ? PendulumRules.Text("WaveOnly") : Hint("Hold"), warning);
             switch (branch)
             {
@@ -97,13 +97,13 @@ public sealed partial class RelicPlayer
         // Подробные правила не загромождают короткое описание при обычном наведении.
         if (!expanded) { Add(Hint("Shift"), Color.LightGray); return; }
         if (node.Stats.Damage > 0) Add(Hint("Minimum"), note);
-        if (node.Rank <= 2) Add(Hint(id.ToString()), note);
-        if (node.Rank < 5) Add(Hint("Stack"), note);
+        if (id is Relic.LostPage or Relic.SpiritQuill) Add(Hint("PagePair"), note);
+        else if (node.Rank < 5) Add(Hint("Stack"), note);
         if (branch == Branch.Book) Add(Hint("Pages"), note);
         if (veil) Add(Hint("Veil"), note);
         if (branch == Branch.Crown) Add(Hint("Crown"), note);
         if (branch == Branch.Pendulum) Add(Hint("Clock"), note);
         if (branch == Branch.Flight) Add(Hint("Landing"), note);
-        if (branch is not (Branch.Veil or Branch.Flight)) Add(Hint("Damage"), Color.LightGray);
+        if (branch is not (Branch.Veil or Branch.Flight or Branch.Page)) Add(Hint("Damage"), Color.LightGray);
     }
 }

@@ -28,7 +28,7 @@ internal struct RelicMarks
     internal int Frame(Relic active, int generation, in RelicState.Entry entry, ulong now, out float opacity)
     {
         opacity=1;
-        int style=active switch { Relic.LostPage=>0, Relic.DeadDiary=>1, Relic.ErasedLedger=>2, _=>-1 };
+        int style=active switch { Relic.SpiritQuill=>0, Relic.DeadDiary=>1, Relic.ErasedLedger=>2, _=>-1 };
         if (style<0) return -1;
         if (entry.Count==0)
         {

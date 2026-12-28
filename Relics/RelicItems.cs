@@ -41,6 +41,7 @@ public abstract class RelicItem : ModItem
         Relic.PrismLens => (32, 32, 16, ItemRarityID.Green),
         Relic.GlassOculus => (38, 38, 24, ItemRarityID.Pink),
         Relic.LostPage => (24, 24, 8, ItemRarityID.Blue),
+        Relic.SpiritQuill => (24, 24, 8, ItemRarityID.Blue),
         Relic.DeadDiary => (32, 32, 16, ItemRarityID.Orange),
         Relic.ErasedLedger => (42, 38, 24, ItemRarityID.LightPurple),
         Relic.ShadowScrap => (24, 24, 8, ItemRarityID.Blue),

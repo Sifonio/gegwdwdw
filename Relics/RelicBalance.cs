@@ -19,6 +19,7 @@ internal enum Relic
     LostPage = 16,               // Потерянная страница
     RustClapper = 18,            // Ржавый язычок
     BarkSplinter = 19,           // Осколок коры
+    SpiritQuill = 21,            // Духовное перо
     ShadowScrap = 22,            // Обрывок тени
     PulseRoot = 24,              // Пульсирующий корень
     PrismLens = 25,              // Призматическая линза
@@ -28,7 +29,7 @@ internal enum Relic
 }
 
 // Пустые номера сохранены для совместимости со старыми путями графики.
-internal enum Branch { Pulse, Glass, Book, Veil, Bell, Crown, Pendulum, Flight }
+internal enum Branch { Pulse, Glass, Book, Veil, Bell, Crown, Pendulum, Flight, Page }
 
 // Единая таблица характеристик для мода и проверок. Время в тиках, расстояния в пикселях.
 internal static class RelicBalance
@@ -50,16 +51,17 @@ internal static class RelicBalance
         Relic.GlassPupil     => new(Branch.Glass, 1, new(Crit: 5)),
         Relic.PrismLens      => new(Branch.Glass, 3, new(Crit: 7)),
         Relic.GlassOculus    => new(Branch.Glass, 4, new(Crit: 9)),
-        Relic.LostPage       => new(Branch.Book, 1, new(Pierce: 2)),
-        Relic.DeadDiary      => new(Branch.Book, 3, new(Pierce: 6)),
-        Relic.ErasedLedger   => new(Branch.Book, 4, new(Pierce: 10)),
+        Relic.LostPage       => new(Branch.Page, 1, new(Damage: .05f, Pierce: 2)),
+        Relic.SpiritQuill    => new(Branch.Book, 1, default),
+        Relic.DeadDiary      => new(Branch.Book, 3, new(Damage: .06f, Pierce: 6)),
+        Relic.ErasedLedger   => new(Branch.Book, 4, new(Damage: .07f, Pierce: 10)),
         Relic.ShadowScrap    => new(Branch.Veil, 2, new(Damage: .05f, Defense: 2)),
         Relic.LostShroud     => new(Branch.Veil, 3, new(Damage: .07f, Defense: 4)),
         Relic.MourningVeil   => new(Branch.Veil, 4, new(Damage: .09f, Defense: 6)),
         Relic.RustClapper    => new(Branch.Bell, 1, new(Speed: .04f)),
         Relic.StillBell      => new(Branch.Bell, 3, new(Speed: .06f)),
         Relic.SilentClapper  => new(Branch.Bell, 4, new(Speed: .08f)),
-        Relic.AbsentCrown    => new(Branch.Crown, 5, new(Damage: .08f, Crit: 7, Pierce: 10)),
+        Relic.AbsentCrown    => new(Branch.Crown, 5, new(Damage: .10f, Crit: 7, Pierce: 10)),
         Relic.TemplePendulum => new(Branch.Pendulum, 5, new(Damage: .10f, Speed: .10f, Defense: 6)),
         Relic.ProcessionWings => new(Branch.Flight, 5, new(Damage: .10f)),
         _ => default
@@ -68,7 +70,7 @@ internal static class RelicBalance
     // Единственный победитель в каждой ветви. Две финальные вещи охватывают разные ветви.
     internal static Relic Select(int mask, Branch family)
     {
-        if (family is Branch.Pulse or Branch.Glass or Branch.Book && (mask & 1 << (int)Relic.AbsentCrown) != 0)
+        if (family is Branch.Pulse or Branch.Glass or Branch.Book or Branch.Page && (mask & 1 << (int)Relic.AbsentCrown) != 0)
             return Relic.AbsentCrown;
         if (family is Branch.Veil or Branch.Bell && (mask & 1 << (int)Relic.TemplePendulum) != 0)
             return Relic.TemplePendulum;
@@ -77,7 +79,10 @@ internal static class RelicBalance
         {
             if ((mask & (1 << i)) == 0) continue;
             var node = Info((Relic)i);
-            if (node.Family == family && node.Rank > Info(best).Rank) best = (Relic)i;
+            // Страница даёт только характеристики, Перо — только метки. Старшие книги заменяют оба.
+            bool matches = node.Family == family ||
+                (family == Branch.Page && node.Family == Branch.Book && node.Rank >= 3);
+            if (matches && node.Rank > Info(best).Rank) best = (Relic)i;
         }
         return best;
     }
