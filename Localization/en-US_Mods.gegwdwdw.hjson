@@ -43,6 +43,11 @@ Items: {
 		Tooltip: ""
 	}
 
+	ShadowCloth: {
+		DisplayName: Shadow Cloth
+		Tooltip: A distant song lingers in its folds
+	}
+
 	AshenSoilItem: {
 		Tooltip: ""
 		DisplayName: Ashen Soil Item
@@ -80,7 +85,11 @@ Items: {
 
 	CrackedMask: {
 		DisplayName: Cracked Mask
-		Tooltip: ""
+		Tooltip:
+			'''
+			Summons the Choir of Whispers
+			Not consumed on use
+			'''
 	}
 }
 
@@ -88,8 +97,8 @@ Items: {
 
 // Босс и его миньоны
 NPCs: {
-	ChoirOfWhispers.DisplayName: Choir Of Whispers
-	EchoOfChoir.DisplayName: Echo Of Choir
+	ChoirOfWhispers.DisplayName: Choir of Whispers
+	EchoOfChoir.DisplayName: Echo of the Choir
 }
 
 Biomes: {

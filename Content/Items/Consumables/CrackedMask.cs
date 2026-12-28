@@ -2,6 +2,7 @@ using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
 using Terraria.ModLoader;
+using gegwdwdw.Content.Items.Materials;
 using gegwdwdw.Content.NPCs.Bosses.ChoirOfWhispers;
 
 namespace gegwdwdw.Content.Items.Consumables
@@ -10,7 +11,7 @@ namespace gegwdwdw.Content.Items.Consumables
     {
         public override void SetStaticDefaults()
         {
-            Item.ResearchUnlockCount = 3;
+            Item.ResearchUnlockCount = 1;
             ItemID.Sets.SortingPriorityBossSpawns[Type] = 12;
         }
 
@@ -23,7 +24,7 @@ namespace gegwdwdw.Content.Items.Consumables
             Item.useAnimation = 30;
             Item.useTime = 30;
             Item.useStyle = ItemUseStyleID.HoldUp;
-            Item.consumable = true;
+            Item.consumable = false;
         }
 
         public override bool CanUseItem(Player player)
@@ -50,8 +51,8 @@ namespace gegwdwdw.Content.Items.Consumables
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ItemID.Silk, 8)
-                .AddIngredient(ItemID.Amethyst, 3)
+                .AddIngredient<ShadowShard>(5)
+                .AddIngredient(ItemID.Silk, 3)
                 .AddTile(TileID.DemonAltar)
                 .Register();
         }

@@ -31,15 +31,16 @@ Mods: {
 			Crossout: Ink stroke • {0}
 			WardHits: Ward charge • {0} of {1}
 			WardReady: Ward active until the next hit
-			WardProtection: The next hit deals {0}% less damage
 			WardWeapon: Land Spirit hits to charge the ward
 			Ward: Wards do not stack. Switching bells resets the charge.
 			Step: Ghost Step • {0}
+			StepSpeed: +{0}% movement speed
 			Judgment: Seven Witnesses • {0} of 7
 			Court: Seven Witnesses • {0}
 			Phase: Spirit Mode • {0}
 			Inside: In Spirit Mode • {0}
 			Power: Spirit damage bonus • {0}
+			Echo: Spirit damage increased by {0}% after leaving Spirit Mode
 			Dive: Landing slam • {0}
 			Shift: Hold Shift for details
 			Damage:
@@ -312,26 +313,41 @@ Mods: {
 				Tooltip: Found on Mosslings by day in the Ashen biome.
 			}
 
+			EchoDroplet: {
+				DisplayName: Echo Droplet
+				Tooltip: Carries the voices of the Porcelain Undertow and Stilt Mourner.
+			}
+
+			RustyRing: {
+				DisplayName: Rusty Ring
+				Tooltip: A link from the Armless Bell Ringer's chain.
+			}
+
 			GlassTear: {
 				DisplayName: Glass Tear
 				Tooltip: A Glasswing fragment found in Hardmode.
 			}
+
+			MirrorTag: {
+				DisplayName: Mirror Tag
+				Tooltip: The Collector of Names appears at night after the first mechanical boss.
+			}
 		}
 
 		Buffs: {
-			SpectralWard: {
-				DisplayName: Spectral Ward
-				Description: Reduces damage from the next hit
-			}
-
-			SpiritInvulnerability: {
-				DisplayName: Spirit Mode
-				Description: You are invulnerable while Spirit Mode is active
-			}
-
 			PriceOfTime: {
 				DisplayName: Price of Time
 				Description: Defense remains at zero until the effect expires.
+			}
+
+			VeilStep: {
+				DisplayName: Ghost Step
+				Description: Increased movement speed
+			}
+
+			SpiritAfterglow: {
+				DisplayName: Afterglow
+				Description: Increased Spirit damage after leaving Spirit Mode
 			}
 
 			BorrowedTime: {

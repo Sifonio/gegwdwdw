@@ -15,11 +15,11 @@ Mods: {
 
 		Projectiles: {
 			MarshStrike.DisplayName: Marsh Spirit Strike
-			MistPuddleProjectile.DisplayName: Mist Puddle Projectile
-			SpectralFaceProjectile.DisplayName: Spectral Face Projectile
-			ScytheWaveProjectile.DisplayName: Scythe Wave Projectile
-			WhisperOrbProjectile.DisplayName: Whisper Orb Projectile
-			WhisperScytheProjectile.DisplayName: Whisper Scythe Projectile
+			MistPuddleProjectile.DisplayName: Mist Pool
+			SpectralFaceProjectile.DisplayName: Spectral Face
+			ScytheWaveProjectile.DisplayName: Scythe Wave
+			WhisperOrbProjectile.DisplayName: Whisper Orb
+			WhisperScytheProjectile.DisplayName: Whisper Scythe
 		}
 
 		MarshLore: {

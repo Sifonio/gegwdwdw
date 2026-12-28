@@ -39,8 +39,13 @@ Items: {
 	}
 
 	ShadowShard: {
-		DisplayName: Осколок Тени
+		DisplayName: Осколок тени
 		Tooltip: ""
+	}
+
+	ShadowCloth: {
+		DisplayName: Ткань теней
+		Tooltip: В складках ткани всё ещё слышно далёкое пение
 	}
 
 	AshenSoilItem: {
@@ -79,8 +84,12 @@ Items: {
 	}
 
 	CrackedMask: {
-		// DisplayName: Cracked Mask
-		// Tooltip: ""
+		DisplayName: Треснувшая маска
+		Tooltip:
+			'''
+			Призывает босса «Хор эха»
+			Не расходуется при использовании
+			'''
 	}
 }
 
@@ -88,8 +97,8 @@ Items: {
 
 // Босс и его миньоны
 NPCs: {
-	// ChoirOfWhispers.DisplayName: Choir Of Whispers
-	// EchoOfChoir.DisplayName: Echo Of Choir
+	ChoirOfWhispers.DisplayName: Хор эха
+	EchoOfChoir.DisplayName: Эхо хора
 }
 
 Biomes: {

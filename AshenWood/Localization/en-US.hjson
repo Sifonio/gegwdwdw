@@ -105,7 +105,11 @@ Mods: {
 
 			DampLump: {
 				DisplayName: Damp Lump
-				Tooltip: ""
+				Tooltip:
+					'''
+					Summons the Wandering Clot
+					Not consumed on use
+					'''
 			}
 		}
 	}

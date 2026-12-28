@@ -1,7 +1,6 @@
 using System;
 using Microsoft.Xna.Framework;
 using Terraria;
-using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -79,8 +78,6 @@ public sealed partial class RelicPlayer : ModPlayer
         State.EchoLeft = State.EscapeLeft = State.BorrowLeft = 0;
         ClearAbsent();
         ClearMotion();
-        // После смерти обычные обновления усилений могут не вызываться.
-        ClearStatusIcons();
     }
 
     // Таймер фазы сам фиксирует эти значения при нажатии V. Переодевание не меняет начатый цикл.
@@ -143,17 +140,8 @@ public sealed partial class RelicPlayer : ModPlayer
 
     public override void OnHurt(Player.HurtInfo info)
     {
-        // Только подтверждённый урон по владельцу расходует оболочку. Снятие
-        // аксессуара, уклонение и сетевые копии персонажа не запускают звук.
         if (Owner && State.WardReady && !Clock.Active && info.Damage > 0)
-        {
             State.SetWardHits(0);
-            SyncWardIcon();
-            // Лёгкий разброс высоты смягчает повторы. Громкость регулируется здесь.
-            if (!Main.dedServ)
-                SoundEngine.PlaySound(new SoundStyle("gegwdwdw/Relics/Sounds/WardBreak")
-                    { Volume = .55f, PitchVariance = .065f, MaxInstances = 2 }, Player.Center);
-        }
     }
 
     // Фильтр общий для изменения урона и последующих событий. EchoStrike проходит как Spirit.
@@ -224,11 +212,7 @@ public sealed partial class RelicPlayer : ModPlayer
             Launch(Attack.Crossout, target.Center, Portion(source, Crossout(book)), target);
         }
         if (bell > 0 && !State.WardReady)
-        {
             State.SetWardHits(State.WardHits + 1);
-            // Попадание снаряда может произойти уже после обновления игрока.
-            if (State.WardReady) SyncWardIcon();
-        }
         if (Wears(Relic.AbsentCrown) && State.Witness())
             Launch(Attack.Verdict, target.Center, Portion(source, SlashDamage), target);
     }

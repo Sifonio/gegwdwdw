@@ -258,10 +258,6 @@ public sealed partial class RelicPlayer
                 int tilt = Math.Clamp((int)MathF.Round(3.5f + 3.5f * sway), 0, 7);
                 Wear(q, Trim.Band, 0, pin, flip, bell, d.colorArmorLegs, Player.legRotation);
                 Wear(q, style, tilt, pin, flip, bell, d.colorArmorLegs, Player.legRotation);
-                // У собранного Колокола поверх бронзы видны золотой обод и бирюзовый язычок.
-                // Обе части используют один кадр качания, точку крепления и краситель.
-                if (bell == Relic.StillBell)
-                    Wear(q, Trim.Gold, tilt, pin, flip, bell, d.colorArmorLegs, Player.legRotation);
             }
         }
         if (heart == Relic.PulseRoot)

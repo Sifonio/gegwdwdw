@@ -4,8 +4,10 @@ using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
+using Terraria.GameContent.ItemDropRules;
 using Terraria.ID;
 using Terraria.ModLoader;
+using gegwdwdw.Content.Items.Materials;
 using gegwdwdw.Content.Projectiles.ChoirOfWhispers;
 
 namespace gegwdwdw.Content.NPCs.Bosses.ChoirOfWhispers
@@ -70,6 +72,12 @@ namespace gegwdwdw.Content.NPCs.Bosses.ChoirOfWhispers
             NPC.noGravity = true;
             NPC.noTileCollide = true;
             Music = MusicID.Boss3;
+        }
+
+        public override void ModifyNPCLoot(NPCLoot npcLoot)
+        {
+            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<ShadowCloth>(), 1, 15, 20));
+            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<ShadowScrap>(), 1));
         }
 
         public override void ApplyDifficultyAndPlayerScaling(int numPlayers, float balance, float bossAdjustment)

@@ -1,4 +1,5 @@
 using Terraria;
+using gegwdwdw.Content.Items.Placeable;
 using Terraria.Audio;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -22,7 +23,7 @@ namespace gegwdwdw.Content.Items.Consumables
             Item.useAnimation = 30;
             Item.useTime = 30;
             Item.useStyle = ItemUseStyleID.HoldUp;
-            Item.consumable = true;
+            Item.consumable = false;
         }
 
         public override bool CanUseItem(Player player)
@@ -48,7 +49,8 @@ namespace gegwdwdw.Content.Items.Consumables
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ItemID.Gel, 10)
+                .AddIngredient(ItemID.Gel, 20)
+                .AddIngredient<AshenSoilItem>(15)
                 .AddTile(TileID.WorkBenches)
                 .Register();
         }
