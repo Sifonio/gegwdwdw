@@ -54,5 +54,9 @@ internal static class MarshLoot
             _ => (0, 0, 0)
         };
         if (item != 0) loot.Add(ItemDropRule.Common(item, 1, min, max));
+
+        // Моховик может дополнительно выронить один Осколок коры с фиксированным шансом 5%.
+        if (mob is Mossling)
+            loot.Add(ItemDropRule.NotScalingWithLuck(ModContent.ItemType<BarkSplinter>(), 20));
     }
 }
