@@ -61,13 +61,23 @@ public sealed class RelicArt : ModSystem
     // Если есть список DrawData, движок применяет краситель и все трансформации игрока сам.
     // Мировые эффекты снарядов уже рисуются в SpriteBatch и не требуют изменения его состояния.
     internal static void Pair(List<DrawData> queue, string path, int w, int h, int frame, Vector2 center,
-        SpriteEffects flip, int dye, float alpha = 1, float rotation = 0, float scale = 1, Color? lighting = null)
+        SpriteEffects flip, int dye, float alpha = 1, float rotation = 0, float scale = 1, Color? lighting = null,
+        Vector2? pin = null, Vector2? stretch = null)
     {
         if (alpha <= 0) return;
         Texture2D body = Get(path), glow = Get(path + "_Glow");
         if (body == null) return;
         Rectangle source = Frame(body, w, h, frame);
-        Vector2 origin = new(w / 2f, h / 2f);
+        // pin — точка крепления в исходном кадре (вправо, обычная гравитация).
+        // При отражении спрайта отражаем и крепление. Без pin остаётся прежний центр.
+        // stretch сжимает ткань по осям до поворота, одинаково для основы и подсветки.
+        Vector2 origin = pin ?? new Vector2(w / 2f, h / 2f);
+        if (pin.HasValue)
+        {
+            if ((flip & SpriteEffects.FlipHorizontally) != 0) origin.X = w - origin.X;
+            if ((flip & SpriteEffects.FlipVertically) != 0) origin.Y = h - origin.Y;
+        }
+        Vector2 size = (stretch ?? Vector2.One) * scale;
         center = center.Floor();
         // Цвет базового слоя и яркость свечения раздельные. Нулевая альфа маски даёт мягкое сложение RGB.
         for (int i = 0; i < 2; i++)
@@ -76,11 +86,11 @@ public sealed class RelicArt : ModSystem
             if (texture == null) continue;
             Color tint = i == 0 ? (lighting ?? Color.White) * alpha : new Color(200, 200, 200, 0) * (.63f * alpha);
             if (queue == null)
-                Main.spriteBatch.Draw(texture, center, source, tint, rotation, origin, scale, flip, 0);
+                Main.spriteBatch.Draw(texture, center, source, tint, rotation, origin, size, flip, 0);
             else
             {
                 equipment.Add(texture);
-                queue.Add(new DrawData(texture, center, source, tint, rotation, origin, scale, flip, 0) { shader = dye });
+                queue.Add(new DrawData(texture, center, source, tint, rotation, origin, size, flip, 0) { shader = dye });
             }
         }
     }

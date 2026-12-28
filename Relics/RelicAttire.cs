@@ -5,6 +5,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.GameContent;
+using Terraria.ID;
 using Terraria.ModLoader;
 using gegwdwdw.Content.Items.Armor;
 using static gegwdwdw.RelicArt;
@@ -20,7 +21,7 @@ public sealed partial class RelicPlayer
     // Ряды Trinkets. В каждом восемь кадров 32×32. В центре кадра точка крепления.
     private enum Trim
     {
-        Band, Bark, Rust, Bronze, Gold, Belt, Cord, Loop, Collar = 10,
+        Band, Bark, Rust, Bronze, Gold, Belt, Cord, Loop, Hood = 8, Collar = 10,
         IceBlade, SunBlade, Ember, Flame, Spark
     }
 
@@ -44,10 +45,11 @@ public sealed partial class RelicPlayer
         return part.position + ((local - part.origin) * part.scale).RotatedBy(part.rotation);
     }
 
-    private static bool FindSprite(List<DrawData> q, Texture2D texture, out DrawData part, out Rectangle frame)
+    private static bool FindSprite(List<DrawData> q, Texture2D texture, out DrawData part, out Rectangle frame,
+        int first = 0)
     {
         if (texture != null)
-            for (int j = q.Count - 1; j >= 0; j--)
+            for (int j = q.Count - 1; j >= first; j--)
             {
                 if (q[j].texture != texture || q[j].sourceRect is not Rectangle r || r.IsEmpty) continue;
                 part = q[j];
@@ -61,9 +63,12 @@ public sealed partial class RelicPlayer
 
     // Движение обновляется однажды за игровой тик. Отрисовка копий не ускоряет пружину.
     private float fabricWind, bookSwing, bookSpeed, bookLift, bellSwing;
+    // Угол свободного края в радианах и скорость его изменения. Обе величины свои у каждого игрока.
+    private float neckAngle, neckSpeed;
     private void ResetAttire()
     {
         fabricWind = bookSwing = bookSpeed = bookLift = bellSwing = 0;
+        neckAngle = neckSpeed = 0;
         ResetTrail();
     }
 
@@ -78,6 +83,14 @@ public sealed partial class RelicPlayer
         float run = Math.Min(1, speed / 4f);
         float drift = Math.Clamp(Player.velocity.X * Player.direction / 6f, -1, 1);
         float air = Math.Clamp(Player.velocity.Y * Player.gravDir / 8f, -1, 1);
+        // Шаг раскачивает ткань, поток воздуха при падении поднимает свободный край.
+        // Лёгкая волна сохраняет движение в полёте, когда кадр ног не меняется.
+        // 0.17 — жёсткость, 0.72 — доля сохранённой скорости. При остановке угол плавно затухает.
+        float wave = MathF.Sin((Main.GameUpdateCount % 36) * (MathHelper.TwoPi / 36));
+        float bend = .07f * drift + .09f * air + .10f * stride * run + .05f * wave * Math.Max(run, Math.Abs(air));
+        neckSpeed = (neckSpeed + (bend - neckAngle) * .17f) * .72f;
+        neckAngle = Math.Clamp(neckAngle + neckSpeed, -.22f, .22f);
+
         float pull = .14f * drift + .18f * stride * run + .12f * air;
         bookSpeed = (bookSpeed + (pull - bookSwing) * .19f) * .76f;
         bookSwing = Math.Clamp(bookSwing + bookSpeed, -.36f, .36f);
@@ -96,21 +109,34 @@ public sealed partial class RelicPlayer
     private static bool CanDress(in PlayerDrawSet d) => !Main.dedServ && !d.headOnlyRender
         && !d.hideEntirePlayer && !d.drawPlayer.dead && !d.drawPlayer.ghost && d.shadow == 0;
 
-    private bool EchoHelmet => Player.head == LostShroud.EchoHoodSlot
-        || Player.head == EquipLoader.GetEquipSlot(Mod, nameof(EchoHood), EquipType.Head);
+    // Проверяем именно видимую голову после выбора слота стиля. Так шляпа поверх Эха
+    // опустит ткань, а видимый Капюшон Эха поверх обычной брони сохранит старый вид.
+    private bool EchoHelmet => Player.head > 0 && (Player.head == LostShroud.EchoHoodSlot
+        || Player.head == EquipLoader.GetEquipSlot(Mod, nameof(EchoHood), EquipType.Head));
+
+    // Некоторые маски Terraria заменяют голову, хотя не занимают слот шлема.
+    // Обычные очки, серьги и цветы сами по себе не опускают капюшон.
+    private bool FaceReplacesHead => Player.faceHead > 0 || (Player.face > 0
+        && Player.face < ArmorIDs.Face.Sets.OverrideHelmet.Length && ArmorIDs.Face.Sets.OverrideHelmet[Player.face]);
+
+    // OpenHood — поднятый капюшон самого Савана. Не считаем его вторым головным убором.
+    private bool LowerCloth => !EchoHelmet && (FaceReplacesHead
+        || (Player.head > 0 && Player.head != LostShroud.OpenHood));
 
     // Terraria сама выбирает кадр головы, поворот и положение относительно глаз.
     // Реальные слоты брони и надетые предметы не меняются. Чужой шлем сохраняет приоритет.
     public override void FrameEffects()
     {
         if (!VisibleLeader(Relic.LostShroud) || Player.dead || Player.ghost) return;
-        if (Player.head <= 0) Player.head = LostShroud.OpenHood;
+        if (Player.head <= 0 && !FaceReplacesHead) Player.head = LostShroud.OpenHood;
         else if (EchoHelmet) Player.head = LostShroud.EchoHoodSlot;
     }
 
     public override void ModifyDrawInfo(ref PlayerDrawSet d)
     {
-        if (Player.head != LostShroud.OpenHood && Player.head != LostShroud.EchoHoodSlot) return;
+        // Не трогаем цвет и волосы чужого шлема, в том числе при скрытии аксессуара.
+        if (Player.head <= 0 || (Player.head != LostShroud.OpenHood && Player.head != LostShroud.EchoHoodSlot)
+            || !VisibleLeader(Relic.LostShroud)) return;
         d.cHead = Dyes[(int)Relic.LostShroud];
         d.hideHair = true;
         d.fullHair = d.hatHair = d.backHairDraw = d.drawsBackHairWithoutHeadgear = false;
@@ -127,18 +153,53 @@ public sealed partial class RelicPlayer
             int start = item == Relic.LostShroud ? 9 : 0;
             Pair(q, Shared + "Mantles", 88, 56, (start + pose) * Cycle + frame, Torso(center), flip, dye);
         }
-        else if (item == Relic.ShadowScrap)
+        else if (item == Relic.ShadowScrap && !LowerCloth)
+        {
+            // Без шлема и на Эхе оставляем исходную маску над рукой, как в версии 0.3.15.
             Pair(q, Shared + "Collars", 40, 36, frame, Torso(center) + Offset(0, -6), flip, dye);
+        }
     }
 
-    // Пряжка остаётся на плечах при повороте головы.
-    internal void DrawShroudCollar(ref PlayerDrawSet d)
+    // Опущенные детали рисуем после шлема, но под ближней рукой. Подол уже нарисован
+    // за спиной в Cloak. На шее и плечах используется поворот туловища, а не головы.
+    internal void DrawNeckCloth(ref PlayerDrawSet d)
     {
-        if (!CanDress(d) || !VisibleLeader(Relic.LostShroud)) return;
+        if (!CanDress(d) || visible == 0) return;
+        Relic item = Select(visible, Branch.Veil);
+        if (item is not (Relic.ShadowScrap or Relic.LostShroud)) return;
+
         Vector2 center = (d.Position + Player.Size * .5f - Main.screenPosition).Floor();
         center.Y += d.torsoOffset;
+        Vector2 torso = Torso(center);
+        float mirror = Player.direction * Player.gravDir;
+        int dye = Dyes[(int)item];
+        if (item == Relic.ShadowScrap)
+        {
+            if (!LowerCloth) return;
+            // У верхнего края маски закрепляем точку (26,14). В покое маска на 4 пикселя
+            // ниже лицевой. Меняйте -6 для высоты, 0.60 для амплитуды качания.
+            Vector2 pin = torso + Offset(6, -6).RotatedBy(Player.bodyRotation);
+            Pair(d.DrawDataCache, Shared + "Collars", 40, 36, (int)(Main.GameUpdateCount / 3 % Cycle),
+                pin, d.playerEffect, dye, rotation: Player.bodyRotation + .60f * neckAngle * mirror,
+                pin: new Vector2(26, 14));
+            return;
+        }
+
+        if (LowerCloth)
+        {
+            // Ряд 8 Trinkets содержит открытый капюшон без лица. Поворачиваем его
+            // вырезом вверх и складываем вдвое по глубине. Получается складка 24×12.
+            // Точка (16,22) лежит у застёжки, поэтому задний край свободно колышется.
+            Vector2 pin = torso + Offset(0, -2).RotatedBy(Player.bodyRotation);
+            float angle = Player.bodyRotation + (neckAngle - MathHelper.PiOver2) * mirror;
+            Pair(d.DrawDataCache, Shared + "Trinkets", 32, 32, (int)Trim.Hood * 8, pin,
+                d.playerEffect, dye, rotation: angle, lighting: d.colorArmorBody,
+                pin: new Vector2(16, 22), stretch: new Vector2(.5f, 1));
+        }
+
+        // Пряжка видна ровно один раз и при поднятом, и при опущенном капюшоне.
         int frame = (int)(Main.GameUpdateCount / 6 % 8);
-        Wear(d.DrawDataCache, Trim.Collar, frame, Torso(center) + Offset(0, -1), d.playerEffect,
+        Wear(d.DrawDataCache, Trim.Collar, frame, torso + Offset(0, -1), d.playerEffect,
             Relic.LostShroud, d.colorArmorBody, Player.bodyRotation);
     }
 
@@ -229,5 +290,5 @@ public sealed class RelicClothingLayer : PlayerDrawLayer
 public sealed class RelicHoodLayer : PlayerDrawLayer
 {
     public override Position GetDefaultPosition() => new Between(PlayerDrawLayers.Head, PlayerDrawLayers.MountFront);
-    protected override void Draw(ref PlayerDrawSet d) => d.drawPlayer.GetModPlayer<RelicPlayer>().DrawShroudCollar(ref d);
+    protected override void Draw(ref PlayerDrawSet d) => d.drawPlayer.GetModPlayer<RelicPlayer>().DrawNeckCloth(ref d);
 }

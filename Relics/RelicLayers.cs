@@ -170,6 +170,18 @@ public sealed partial class RelicPlayer
         return center + offset + Player.headPosition;
     }
 
+    // Ось поворота головы в экранных координатах. Та же привязка, что у слоя
+    // лица Terraria. torsoOffset нужен сидя, +4 — отступ кадра от нижней границы игрока.
+    // Смещение шага уже записано внутри кадра глаз, здесь его добавлять нельзя.
+    private Vector2 HeadPivot(in PlayerDrawSet d)
+    {
+        Rectangle frame = Player.bodyFrame;
+        Vector2 screen = d.Position - Main.screenPosition;
+        Vector2 top = new((int)(screen.X - frame.Width / 2 + Player.width / 2),
+            (int)(screen.Y + d.torsoOffset + Player.height - frame.Height + 4));
+        return top + Player.headPosition + d.headVect;
+    }
+
     // На каждой позиции есть только один победитель. У старших вещей не дублируем
     // прежние подвески поверх уже отрисованной композиции.
     internal bool VisibleLeader(Relic id) => Shows(id) && Select(visible, Info(id).Family) == id;
@@ -290,17 +302,24 @@ public sealed partial class RelicPlayer
             }
         }
 
-        // Подол находится за спиной, ворот и компактные застёжки — поверх тела.
-        Cloak(q, center, flip, tick, front);
+        // Одинаковая поправка для подола, воротника и головы при посадке.
+        Vector2 upperBody = center + Vector2.UnitY * d.torsoOffset;
+        Cloak(q, upperBody, flip, tick, front);
 
-
-        // Крепление на голове учитывает смещение при ходьбе. Ветер заложен в отдельные
-        // кадры двух полотен, поэтому роза не поворачивается вокруг живота.
+        // Оставляем исходные полотна и темп Вуали с любым головным убором.
+        // Оба слоя вращаются вокруг одной оси головы. Размер шляпы и её собственное
+        // смещение не должны сдвигать ленту, разрывая стык у розы.
         if (VisibleLeader(Relic.MourningVeil))
         {
             string pose = spirit ? "Spirit" : Player.velocity.Y * Player.gravDir > 1 ? "Fall" : moving ? "Run" : "Idle";
+            Vector2 at = HeadAnchor(upperBody);
+            if (Player.headRotation != 0)
+            {
+                Vector2 pivot = HeadPivot(d);
+                at = pivot + (at - pivot).RotatedBy(Player.headRotation);
+            }
             Pair(q, Folder(Relic.MourningVeil) + "/Wear/" + pose + side, 112, 96,
-                tick / (moving || spirit ? 2 : 3), HeadAnchor(center), flip, Dyes[5]);
+                tick / (moving || spirit ? 2 : 3), at, flip, Dyes[5], rotation: Player.headRotation);
         }
 
         // Только два старших предмета используют полные атласы Wear.
@@ -332,7 +351,6 @@ public sealed partial class RelicPlayer
             string folder = Folder(id);
             Pair(q, folder + "/Wear/" + pose + side, 112, 96, frame, at, flip, Dyes[(int)id]);
         }
-        Vector2 upperBody = center + Vector2.UnitY * d.torsoOffset;
         Daggers(q, upperBody, flip, tick, front);
         DrawBursts(q, center, flip, side, time);
         if (front)
@@ -344,7 +362,7 @@ public sealed partial class RelicPlayer
             // Рисуем её ровно один раз поверх тела, в том числе у формы с Маятником.
             if (CrownMaskPath is string mask)
                 Pair(q, mask, 224, 176, tick / 3, HeadAnchor(center), flip, Dyes[(int)Relic.AbsentCrown]);
-            EyesAndLenses(q, upperBody, d.skinVar, tick);
+            EyesAndLenses(d, tick);
             DrawWard(q, center, flip, tick, true);
         }
         if (!front) bodyStart = q.Count;
