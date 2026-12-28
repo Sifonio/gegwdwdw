@@ -22,45 +22,6 @@ public sealed class BorrowedTime : ModBuff
     }
 }
 
-// Этот значок показывает оставшееся время усиления Вуали. У Маятника один общий
-// значок «Время в долг» для дополнительного урона и восстановления режима.
-public sealed class SpiritAfterglow : ModBuff
-{
-    // Используем готовую одиночную иконку Савана 32×32 без новой текстуры инвентаря.
-    public override string Texture => RelicArt.Folder(Relic.LostShroud) + "/Icon";
-    // После перезахода временное усиление не восстанавливается.
-    public override void SetStaticDefaults() => Main.buffNoSave[Type] = true;
-    // Раннее снятие аксессуара удаляет значок. Сам бонус принадлежит таймеру игрока.
-    public override void Update(Player player, ref int buffIndex)
-    {
-        if (player.GetModPlayer<RelicPlayer>().State.EchoLeft <= 0) player.DelBuff(buffIndex--);
-    }
-    // Фактическое число в подсказке берём из тех же правил, что и при расчёте оружия.
-    public override void ModifyBuffText(ref string buffName, ref string tip, ref int rare)
-    {
-        int rank = Main.LocalPlayer.GetModPlayer<RelicPlayer>().Rank(Branch.Veil);
-        tip = Terraria.Localization.Language.GetTextValue("Mods.gegwdwdw.RelicInfo.Echo", (int)MathF.Round(EchoPower(rank) * 100));
-    }
-}
-
-// Послесвечение и ускорение имеют разные таймеры. Значок шага не даёт бонус сам по себе.
-public sealed class VeilStep : ModBuff
-{
-    public override string Texture => RelicArt.Folder(Relic.ShadowScrap) + "/Icon";
-    public override void SetStaticDefaults() => Main.buffNoSave[Type] = true;
-
-    public override void Update(Player player, ref int buffIndex)
-    {
-        if (player.GetModPlayer<RelicPlayer>().State.EscapeLeft <= 0) player.DelBuff(buffIndex--);
-    }
-
-    public override void ModifyBuffText(ref string buffName, ref string tip, ref int rare)
-    {
-        int rank = Main.LocalPlayer.GetModPlayer<RelicPlayer>().Rank(Branch.Veil);
-        tip = Terraria.Localization.Language.GetTextValue("Mods.gegwdwdw.RelicInfo.StepSpeed", EscapePercent(rank));
-    }
-}
-
 // Движение изменяем только через штатные хуки игрока. Состояние анимации вычисляется после столкновений.
 public sealed partial class RelicPlayer
 {
@@ -92,6 +53,11 @@ public sealed partial class RelicPlayer
         descent = gravity = 0;
         Still = PhaseExit = ReadyFlash = VeilFade = launchAge = landAge = WingFrame = 0;
         WingPose = "Idle";
+        // После смерти или входа в мир остаток рывка не переносим.
+        shieldDashAge = shieldDashDirection = 0;
+        shieldStepSpeed = 0f;
+        // При смене мира и после смерти не продолжаем старую анимацию удара.
+        ResetShieldPose();
         ResetAttire();
         ClearPose();
     }
@@ -103,12 +69,16 @@ public sealed partial class RelicPlayer
         State.EchoLeft = State.EscapeLeft = State.BorrowLeft = 0;
         veilAtEntry = Relic.None;
         State.ClearWard();
+        ClearStatusIcons();
         State.CloseBook();
     }
 
     // Clock уже обновлён независимо от порядка двух ModPlayer. Переход обрабатываем один раз.
     public override void PostUpdateMiscEffects()
     {
+        // Оба таймера и экипировка к этому моменту уже проверены. Режим Духа
+        // показываем и у персонажа без реликвий, в том числе при скрытой броне.
+        SyncStatusIcons();
         if (Player.dead || Player.ghost) return;
         if (PhaseExit > 0) PhaseExit--;
         if (ReadyFlash > 0) ReadyFlash--;
@@ -160,10 +130,11 @@ public sealed partial class RelicPlayer
             Player.GetModPlayer<PhasePlayer>().EquippedDuration > 0;
         if (completed && VeilLeft && KeepsVeil)
         {
+            // После выхода из Режима Духа бонусы работают по своим таймерам без
+            // значков капюшона и лоскута. Урон учитывает PostUpdateMiscEffects,
+            // скорость — PostUpdateRunSpeeds. Оставшееся время видно в подсказке реликвии.
             State.EchoLeft = EchoWindow(Info(veilAtEntry).Rank);
-            if (Owner && !hadClock) Player.AddBuff(ModContent.BuffType<SpiritAfterglow>(), State.EchoLeft);
             State.EscapeLeft = EscapeTicks;
-            if (Owner) Player.AddBuff(ModContent.BuffType<VeilStep>(), EscapeTicks);
             if (!Main.dedServ && Shows(veilAtEntry))
             {
                 // Один снимок в точке выхода. При остановке сдвигаем мираж вбок,
@@ -208,9 +179,60 @@ public sealed partial class RelicPlayer
         if (inPhase && hadWings) Player.runAcceleration *= AirControl;
     }
 
-    // Запоминаем скорость до столкновения, так как после удара о землю она уже равна нулю.
+    // На свободном пути восемь шагов по 6 пикселей дают три дополнительных блока.
+    // Длительность удара и перезарядку по-прежнему задаёт Terraria.
+    private const int ShieldDashSteps = 8;
+    private const float ShieldStep = 3 * 16f / ShieldDashSteps;
+    private int shieldDashAge, shieldDashDirection;
+    private float shieldStepSpeed;
+
+    // eocDash ведёт игра. За один рывок даём только одну серию шагов, в том числе
+    // при смене аксессуаров или удержании клавиши. В слоте стиля Wears вернёт false.
+    private void ExtendShieldDash()
+    {
+        if (Player.dash != 2 || Player.eocDash <= 0)
+        {
+            shieldDashAge = 0;
+            return;
+        }
+
+        if (shieldDashAge >= ShieldDashSteps) return;
+        if (shieldDashAge == 0) shieldDashDirection = Math.Sign(Player.velocity.X);
+
+        // eocHit содержит номер поражённой цели. Отскок и движение от стены
+        // не ускоряем. При встречном вводе игрок может прервать усиление.
+        bool braking = shieldDashDirection > 0 ? Player.controlLeft : Player.controlRight;
+        if (!Wears(Relic.WispShield) || !Free || Player.dead || Player.ghost || braking
+            || Player.eocHit >= 0 || Player.velocity.X * shieldDashDirection <= 0f)
+        {
+            shieldDashAge = ShieldDashSteps;
+            return;
+        }
+
+        // Изменяем скорость только на один шаг до штатной проверки столкновений.
+        // Игрок проходит путь обычным движением, без переноса сквозь тайлы.
+        shieldDashAge++;
+        Player.velocity.X += shieldDashDirection * ShieldStep;
+        shieldStepSpeed = Player.velocity.X;
+    }
+
+    // Снимаем только нашу прибавку. Остановку у стены, смену направления
+    // или толчок, который уже изменил скорость во время движения, оставляем игре.
+    private void FinishShieldStep()
+    {
+        if (shieldStepSpeed == 0f) return;
+        if (Math.Abs(Player.velocity.X - shieldStepSpeed) < .001f)
+            Player.velocity.X -= shieldDashDirection * ShieldStep;
+        else
+            shieldDashAge = ShieldDashSteps;
+        shieldStepSpeed = 0f;
+    }
+
+    // Рывок доступен без крыльев и в обеих формах. Затем запоминаем скорость
+    // падения для прежней проверки приземления крыльев.
     public override void PreUpdateMovement()
     {
+        ExtendShieldDash();
         if (!Free || !Wears(Relic.ProcessionWings) || inPhase || Player.wet || Player.gravDir != gravity)
         {
             gravity = Player.gravDir;
@@ -299,6 +321,11 @@ public sealed partial class RelicPlayer
     // Возвращаем ровно потраченное время. Приземление и другие источники восстановления не отменяем.
     public override void PostUpdate()
     {
+        // Убираем разовый импульс до любых ранних выходов и расчёта следующего тика.
+        FinishShieldStep();
+        // К этому моменту Terraria уже проверила попадание щитом. Обновляем
+        // визуальное движение и при скрытом аксессуаре, до проверок видимости.
+        if (!Main.dedServ) UpdateShieldPose();
         if (Player.dead || Player.ghost) return;
         if (inPhase && hadWings)
         {
