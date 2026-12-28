@@ -1,5 +1,7 @@
 using System;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using ReLogic.Content;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent.ItemDropRules;
@@ -13,6 +15,12 @@ namespace gegwdwdw.Content.NPCs.Bosses.WanderingClot
     [AutoloadBossHead]
     public class WanderingClot : ModNPC
     {
+        private const int FrameCount = 16;
+        private const int ExpertPhase3Percent = 15;
+        private const int MasterPhase3Percent = 25;
+        private Asset<Texture2D> aura;
+        private bool IsPhase3 => (Main.masterMode || Main.expertMode) &&
+            NPC.life * 100L <= NPC.lifeMax * (Main.masterMode ? MasterPhase3Percent : ExpertPhase3Percent);
         private bool IsPhase2 => NPC.life <= NPC.lifeMax * 0.5f;
 
         private ref float HoverTimer => ref NPC.ai[0];
@@ -29,7 +37,7 @@ namespace gegwdwdw.Content.NPCs.Bosses.WanderingClot
 
         public override void SetStaticDefaults()
         {
-            Main.npcFrameCount[Type] = 8; // В 2 раза больше кадров анимации
+            Main.npcFrameCount[Type] = FrameCount;
             NPCID.Sets.MPAllowedEnemies[Type] = true;
             NPCID.Sets.BossBestiaryPriority.Add(Type);
         }
@@ -41,7 +49,7 @@ namespace gegwdwdw.Content.NPCs.Bosses.WanderingClot
             NPC.height = 192;
             NPC.damage = 32;
             NPC.defense = 8;
-            NPC.lifeMax = 1600;
+            NPC.lifeMax = 1200;
             NPC.HitSound = SoundID.NPCHit1;
             NPC.DeathSound = SoundID.NPCDeath1;
             NPC.value = Item.buyPrice(gold: 2);
@@ -73,6 +81,29 @@ namespace gegwdwdw.Content.NPCs.Bosses.WanderingClot
             return baseColor;
         }
 
+        // Кадр ауры соответствует позе босса. Оба слоя используют одну точку поворота.
+        public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
+        {
+            if (!IsPhase3 || Main.dedServ || NPC.frame.Height <= 0)
+                return true;
+
+            aura ??= ModContent.Request<Texture2D>(Texture + "_Aura", AssetRequestMode.ImmediateLoad);
+            Texture2D glow = aura.Value;
+            int index = NPC.frame.Y / NPC.frame.Height;
+            int h = glow.Height / FrameCount;
+            Rectangle halo = new Rectangle(0, index * h, glow.Width, h);
+            Vector2 center = (NPC.Bottom - screenPos).Floor() +
+                new Vector2(0f, NPC.gfxOffY + 4f - NPC.frame.Height * NPC.scale * 0.5f);
+            SpriteEffects flip = NPC.spriteDirection == 1 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
+            float pulse = 0.90f + 0.10f * (float)Math.Sin(HoverTimer * 0.12f);
+            spriteBatch.Draw(glow, center, halo, Color.White * pulse, NPC.rotation,
+                halo.Size() * 0.5f, NPC.scale * 2f, flip, 0f);
+            Texture2D body = Terraria.GameContent.TextureAssets.Npc[Type].Value;
+            spriteBatch.Draw(body, center, NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation,
+                NPC.frame.Size() * 0.5f, NPC.scale, flip, 0f);
+            return false;
+        }
+
         public override void AI()
         {
             NPC.TargetClosest(true);
@@ -98,6 +129,9 @@ namespace gegwdwdw.Content.NPCs.Bosses.WanderingClot
             }
 
             NPC.spriteDirection = target.Center.X >= NPC.Center.X ? 1 : -1;
+
+            if (IsPhase3 && !Main.dedServ)
+                Lighting.AddLight(NPC.Center, 0.22f, 0.80f, 0.50f);
 
             // --- 1. ПЛАВНЫЙ ПОЛЁТ СКВОЗЬ БЛОКИ ---
             HoverTimer++;
@@ -156,7 +190,7 @@ namespace gegwdwdw.Content.NPCs.Bosses.WanderingClot
                 }
             }
 
-            // --- 4. АТАКА 2-Й ФАЗЫ: СПАВН МЕЛКИХ БЫСТРЫХ ДУХОВ ---
+            // --- 4. ДОПОЛНИТЕЛЬНАЯ АТАКА: ДВА ДУХА ВО ВТОРОЙ ФАЗЕ, ЧЕТЫРЕ В ТРЕТЬЕЙ ---
             if (IsPhase2)
             {
                 SpawnTimer++;
@@ -165,11 +199,18 @@ namespace gegwdwdw.Content.NPCs.Bosses.WanderingClot
                     SpawnTimer = 0f;
                     int spiritType = ModContent.NPCType<WanderingSpirit>();
 
-                    if (NPC.CountNPCS(spiritType) < 4 && Main.netMode != NetmodeID.MultiplayerClient)
+                    // Два полных призыва в третьей фазе. Во второй сохраняем прежний лимит.
+                    int waveSize = IsPhase3 ? 4 : 2;
+                    int limit = IsPhase3 ? 8 : 4;
+                    if (Main.netMode != NetmodeID.MultiplayerClient && NPC.CountNPCS(spiritType) <= (IsPhase3 ? limit - waveSize : limit - 1))
                     {
-                        for (int i = 0; i < 2; i++)
+                        for (int i = 0; i < waveSize; i++)
                         {
-                            Vector2 spawnPos = NPC.Center + Main.rand.NextVector2Circular(85f, 65f);
+                            // Четыре духа появляются по краям тела и не сливаются в одну точку.
+                            Vector2 offset = IsPhase3
+                                ? (MathHelper.PiOver4 + i * MathHelper.PiOver2).ToRotationVector2() * new Vector2(85f, 65f)
+                                : Main.rand.NextVector2Circular(85f, 65f);
+                            Vector2 spawnPos = NPC.Center + offset;
                             NPC.NewNPC(NPC.GetSource_FromAI(), (int)spawnPos.X, (int)spawnPos.Y, spiritType);
                         }
                         SoundEngine.PlaySound(SoundID.Item8, NPC.Center);
@@ -207,9 +248,9 @@ namespace gegwdwdw.Content.NPCs.Bosses.WanderingClot
 
         public override void FindFrame(int frameHeight)
         {
-            NPC.frameCounter += IsPhase2 ? 0.24 : 0.16;
-            if (NPC.frameCounter >= Main.npcFrameCount[Type])
-                NPC.frameCounter = 0;
+            // Удвоенная частота сохраняет длительность цикла при переходе с 8 кадров на 16.
+            double rate = IsPhase3 ? 0.56 : IsPhase2 ? 0.48 : 0.32;
+            NPC.frameCounter = (NPC.frameCounter + rate) % FrameCount;
 
             NPC.frame.Y = (int)NPC.frameCounter * frameHeight;
         }
