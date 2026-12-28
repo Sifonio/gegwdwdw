@@ -85,6 +85,7 @@ Items: {
 }
 
 // "Keybinds.Toggle Cheat Panel.DisplayName": Toggle  Cheat  Panel
+
 // Босс и его миньоны
 NPCs: {
 	// ChoirOfWhispers.DisplayName: Choir Of Whispers
