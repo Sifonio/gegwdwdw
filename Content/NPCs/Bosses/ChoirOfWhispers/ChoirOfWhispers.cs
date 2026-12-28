@@ -60,7 +60,7 @@ namespace gegwdwdw.Content.NPCs.Bosses.ChoirOfWhispers
             NPC.height = 150;
             NPC.damage = 34;
             NPC.defense = baseDefense;
-            NPC.lifeMax = 3060; // Этап Мозга Ктулху / Пожирателя Миров
+            NPC.lifeMax = 3400; // Этап Мозга Ктулху / Пожирателя Миров
             NPC.HitSound = SoundID.NPCHit54 with { Pitch = -0.15f, PitchVariance = 0.2f };
             NPC.DeathSound = SoundID.NPCDeath52 with { Pitch = -0.3f };
             NPC.value = Item.buyPrice(gold: 4);
@@ -275,15 +275,25 @@ namespace gegwdwdw.Content.NPCs.Bosses.ChoirOfWhispers
             }
         }
 
-        // 2-я фаза: Призрачный шаг (задержка рывка после телепорта увеличена до 30 тиков)
+        // Призрачный шаг. Задержка после телепортации зависит от сложности мира.
+        private const int PhantomTeleportTick = 24;
+        private static int PhantomWindupTicks => Main.masterMode ? 45 : Main.expertMode ? 60 : 70;
+        private static int PhantomDashTick => PhantomTeleportTick + PhantomWindupTicks;
+        private static int PhantomEndTick => PhantomDashTick + 46;
+        // На последнем из пяти кадров замаха игрок уже может уйти с линии удара.
+        private static int PhantomAimLockTick => PhantomDashTick - PhantomWindupTicks / 5;
+
+        // В этом состоянии свободный счётчик SubStep хранит угол для синхронизации с клиентами.
+        private ref float PhantomAimAngle => ref NPC.ai[3];
+
         private void DoPhantomStep(Player target)
         {
-            if (StateTimer < 24)
+            if (StateTimer < PhantomTeleportTick)
             {
                 NPC.velocity *= 0.85f;
                 NPC.alpha = Math.Min(255, NPC.alpha + 12);
             }
-            else if (StateTimer == 24)
+            else if (StateTimer == PhantomTeleportTick)
             {
                 // Вспышка дыма в старой точке
                 SpawnSmokeBurst(NPC.Center);
@@ -296,15 +306,22 @@ namespace gegwdwdw.Content.NPCs.Bosses.ChoirOfWhispers
                 SpawnSmokeBurst(NPC.Center);
                 SoundEngine.PlaySound(SoundID.Item8 with { Pitch = -0.3f }, NPC.Center);
             }
-            else if (StateTimer < 54)
+            else if (StateTimer < PhantomDashTick)
             {
                 NPC.alpha = Math.Max(0, NPC.alpha - 10);
-                NPC.spriteDirection = target.Center.X >= NPC.Center.X ? 1 : -1;
-                dashDirection = (target.Center - NPC.Center).SafeNormalize(Vector2.UnitX);
+                if (StateTimer <= PhantomAimLockTick)
+                {
+                    PhantomAimAngle = (target.Center - NPC.Center).ToRotation();
+                    if (StateTimer == PhantomAimLockTick)
+                        NPC.netUpdate = true;
+                }
+                NPC.spriteDirection = PhantomAimAngle.ToRotationVector2().X >= 0f ? 1 : -1;
                 NPC.rotation = -NPC.spriteDirection * 0.35f;
             }
-            else if (StateTimer == 54)
+            else if (StateTimer == PhantomDashTick)
             {
+                dashDirection = PhantomAimAngle.ToRotationVector2();
+                NPC.netUpdate = true;
                 SoundEngine.PlaySound(SoundID.Item71 with { Pitch = -0.1f }, NPC.Center);
                 NPC.velocity = dashDirection * 27f;
                 NPC.rotation = NPC.spriteDirection * 0.45f;
@@ -323,7 +340,7 @@ namespace gegwdwdw.Content.NPCs.Bosses.ChoirOfWhispers
                     );
                 }
             }
-            else if (StateTimer < 100)
+            else if (StateTimer < PhantomEndTick)
             {
                 NPC.velocity *= 0.97f;
                 NPC.rotation = MathHelper.Lerp(NPC.rotation, 0f, 0.08f);
@@ -457,8 +474,8 @@ namespace gegwdwdw.Content.NPCs.Bosses.ChoirOfWhispers
             float windupProgress = -1f;
             if (State == AIState.ScytheSlash && StateTimer < 26)
                 windupProgress = StateTimer / 26f;
-            else if (State == AIState.PhantomStep && StateTimer >= 24 && StateTimer < 54)
-                windupProgress = (StateTimer - 24f) / 30f;
+            else if (State == AIState.PhantomStep && StateTimer >= PhantomTeleportTick && StateTimer < PhantomDashTick)
+                windupProgress = (StateTimer - PhantomTeleportTick) / PhantomWindupTicks;
             else if (State == AIState.BoomerangThrow && StateTimer < 22)
                 windupProgress = StateTimer / 22f;
 
