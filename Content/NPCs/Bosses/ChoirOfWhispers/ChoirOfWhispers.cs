@@ -60,7 +60,7 @@ namespace gegwdwdw.Content.NPCs.Bosses.ChoirOfWhispers
             NPC.height = 150;
             NPC.damage = 34;
             NPC.defense = baseDefense;
-            NPC.lifeMax = 3400; // Этап Мозга Ктулху / Пожирателя Миров
+            NPC.lifeMax = 3060; // Этап Мозга Ктулху / Пожирателя Миров
             NPC.HitSound = SoundID.NPCHit54 with { Pitch = -0.15f, PitchVariance = 0.2f };
             NPC.DeathSound = SoundID.NPCDeath52 with { Pitch = -0.3f };
             NPC.value = Item.buyPrice(gold: 4);
