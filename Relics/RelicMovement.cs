@@ -22,45 +22,6 @@ public sealed class BorrowedTime : ModBuff
     }
 }
 
-// Этот значок показывает оставшееся время усиления Вуали. У Маятника один общий
-// значок «Время в долг» для дополнительного урона и восстановления режима.
-public sealed class SpiritAfterglow : ModBuff
-{
-    // Используем готовую одиночную иконку Савана 32×32 без новой текстуры инвентаря.
-    public override string Texture => RelicArt.Folder(Relic.LostShroud) + "/Icon";
-    // После перезахода временное усиление не восстанавливается.
-    public override void SetStaticDefaults() => Main.buffNoSave[Type] = true;
-    // Раннее снятие аксессуара удаляет значок. Сам бонус принадлежит таймеру игрока.
-    public override void Update(Player player, ref int buffIndex)
-    {
-        if (player.GetModPlayer<RelicPlayer>().State.EchoLeft <= 0) player.DelBuff(buffIndex--);
-    }
-    // Фактическое число в подсказке берём из тех же правил, что и при расчёте оружия.
-    public override void ModifyBuffText(ref string buffName, ref string tip, ref int rare)
-    {
-        int rank = Main.LocalPlayer.GetModPlayer<RelicPlayer>().Rank(Branch.Veil);
-        tip = Terraria.Localization.Language.GetTextValue("Mods.gegwdwdw.RelicInfo.Echo", (int)MathF.Round(EchoPower(rank) * 100));
-    }
-}
-
-// Послесвечение и ускорение имеют разные таймеры. Значок шага не даёт бонус сам по себе.
-public sealed class VeilStep : ModBuff
-{
-    public override string Texture => RelicArt.Folder(Relic.ShadowScrap) + "/Icon";
-    public override void SetStaticDefaults() => Main.buffNoSave[Type] = true;
-
-    public override void Update(Player player, ref int buffIndex)
-    {
-        if (player.GetModPlayer<RelicPlayer>().State.EscapeLeft <= 0) player.DelBuff(buffIndex--);
-    }
-
-    public override void ModifyBuffText(ref string buffName, ref string tip, ref int rare)
-    {
-        int rank = Main.LocalPlayer.GetModPlayer<RelicPlayer>().Rank(Branch.Veil);
-        tip = Terraria.Localization.Language.GetTextValue("Mods.gegwdwdw.RelicInfo.StepSpeed", EscapePercent(rank));
-    }
-}
-
 // Движение изменяем только через штатные хуки игрока. Состояние анимации вычисляется после столкновений.
 public sealed partial class RelicPlayer
 {
@@ -103,12 +64,16 @@ public sealed partial class RelicPlayer
         State.EchoLeft = State.EscapeLeft = State.BorrowLeft = 0;
         veilAtEntry = Relic.None;
         State.ClearWard();
+        ClearStatusIcons();
         State.CloseBook();
     }
 
     // Clock уже обновлён независимо от порядка двух ModPlayer. Переход обрабатываем один раз.
     public override void PostUpdateMiscEffects()
     {
+        // Оба таймера и экипировка к этому моменту уже проверены. Режим Духа
+        // показываем и у персонажа без реликвий, в том числе при скрытой броне.
+        SyncStatusIcons();
         if (Player.dead || Player.ghost) return;
         if (PhaseExit > 0) PhaseExit--;
         if (ReadyFlash > 0) ReadyFlash--;
@@ -160,10 +125,11 @@ public sealed partial class RelicPlayer
             Player.GetModPlayer<PhasePlayer>().EquippedDuration > 0;
         if (completed && VeilLeft && KeepsVeil)
         {
+            // После выхода из Режима Духа бонусы работают по своим таймерам без
+            // значков капюшона и лоскута. Урон учитывает PostUpdateMiscEffects,
+            // скорость — PostUpdateRunSpeeds. Оставшееся время видно в подсказке реликвии.
             State.EchoLeft = EchoWindow(Info(veilAtEntry).Rank);
-            if (Owner && !hadClock) Player.AddBuff(ModContent.BuffType<SpiritAfterglow>(), State.EchoLeft);
             State.EscapeLeft = EscapeTicks;
-            if (Owner) Player.AddBuff(ModContent.BuffType<VeilStep>(), EscapeTicks);
             if (!Main.dedServ && Shows(veilAtEntry))
             {
                 // Один снимок в точке выхода. При остановке сдвигаем мираж вбок,

@@ -48,8 +48,10 @@ public abstract class RelicItem : ModItem
         Relic.LostShroud => (32, 32, 16, ItemRarityID.Orange),
         Relic.MourningVeil => (34, 36, 24, ItemRarityID.LightPurple),
         Relic.RustClapper => (24, 24, 8, ItemRarityID.Blue),
-        Relic.BellShell => (28, 28, 8, ItemRarityID.Blue),
-        Relic.StillBell => (32, 32, 16, ItemRarityID.Orange),
+        // У каждого предмета своя лента Item и синхронная маска Item_Glow в его папке.
+        // В 29_BellShell только пустой корпус, в 28_StillBell — колокол с язычком.
+        Relic.BellShell => (28, 28, 16, ItemRarityID.Blue),
+        Relic.StillBell => (32, 32, 8, ItemRarityID.Orange),
         Relic.SilentClapper => (28, 38, 24, ItemRarityID.Pink),
         Relic.AbsentCrown => (50, 48, 36, ItemRarityID.Cyan),
         Relic.TemplePendulum => (46, 48, 32, ItemRarityID.Yellow),
