@@ -48,8 +48,13 @@ public abstract class RelicItem : ModItem
         Relic.LostShroud => (32, 32, 16, ItemRarityID.Orange),
         Relic.MourningVeil => (34, 36, 24, ItemRarityID.LightPurple),
         Relic.RustClapper => (24, 24, 8, ItemRarityID.Blue),
-        Relic.BellShell => (28, 28, 8, ItemRarityID.Blue),
-        Relic.StillBell => (32, 32, 16, ItemRarityID.Orange),
+        // У каждого предмета своя лента Item и синхронная маска Item_Glow в его папке.
+        // В 29_BellShell только пустой корпус, в 28_StillBell — колокол с язычком.
+        Relic.BellShell => (28, 28, 16, ItemRarityID.Blue),
+        // Размер кадра в пикселях. Подвеска мерцает, по граням щита проходит разряд.
+        Relic.WispPendant => (26, 30, 12, ItemRarityID.Blue),
+        Relic.WispShield => (38, 46, 24, ItemRarityID.Expert),
+        Relic.StillBell => (32, 32, 8, ItemRarityID.Orange),
         Relic.SilentClapper => (28, 38, 24, ItemRarityID.Pink),
         Relic.AbsentCrown => (50, 48, 36, ItemRarityID.Cyan),
         Relic.TemplePendulum => (46, 48, 32, ItemRarityID.Yellow),
@@ -239,6 +244,50 @@ public sealed class TemplePendulum : RelicItem
 {
     // Связывает предмет с параметрами и графикой в каталоге 09_TemplePendulum.
     internal override Relic Id => Relic.TemplePendulum;
+}
+
+// Бирюзовый камень в оправе. За ускорение отвечает общая ветка Gale,
+// а за подвеску на персонаже — DrawFittings в RelicAttire.
+public sealed class WispPendant : RelicItem
+{
+    internal override Relic Id => Relic.WispPendant;
+}
+
+// В Item.png щит виден спереди. В Item_Shield.png он повёрнут в профиль.
+// Здесь 20 кадров 40×56. Рукоять слева, выпуклая сторона справа. Когда герой
+// смотрит влево, штатный слой Terraria сам отражает весь кадр вместе с рукой.
+[AutoloadEquip(EquipType.Shield)]
+public sealed class WispShield : RelicItem
+{
+    internal override Relic Id => Relic.WispShield;
+
+    public override void SetDefaults()
+    {
+        base.SetDefaults();
+        // Игра сама прибавит защиту и покажет её в стандартной строке описания.
+        Item.defense = 6;
+
+        // Значения для штатных строк урона, крита и отбрасывания в инвентаре.
+        // Базовые 4% крита уже есть у игрока. Прибавка от предмета равна нулю.
+        Item.DamageType = DamageClass.Melee;
+        Item.damage = 30;
+        Item.crit = 0;
+        Item.knockBack = 9f;
+        Item.noMelee = true; // Щит бьёт при рывке, отдельного взмаха в руке нет.
+        Item.expert = true;  // Радужное название и пометка «Эксперт», без запрета в обычном мире.
+    }
+
+    public override void UpdateAccessory(Player player, bool hideVisual)
+    {
+        // Регистрируем боевой слот даже при скрытой модели. В слоте стиля этот хук не вызывается.
+        base.UpdateAccessory(player, hideVisual);
+        // Тип 2 обрабатывает двойное нажатие, удар, крит, отбрасывание цели,
+        // отскок, короткую неуязвимость и откат. Повторно урон здесь не наносим.
+        // За дополнительные три блока отвечает ExtendShieldDash в RelicMovement.
+        // Другой уже выбранный рывок сохраняет приоритет.
+        if (player.dashType == 0)
+            player.dashType = 2;
+    }
 }
 
 // 11. Выделяем настоящий слот крыльев для проверки совместимости и физики Terraria.

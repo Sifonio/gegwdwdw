@@ -123,13 +123,123 @@ public sealed partial class RelicPlayer
     private bool LowerCloth => !EchoHelmet && (FaceReplacesHead
         || (Player.head > 0 && Player.head != LostShroud.OpenHood));
 
+    // Время в игровых тиках. Без попадания щит у руки, с одним лёгким толчком.
+    // Дуга после удара длится треть секунды и завершается даже после конца отскока.
+    private const int ShieldNudgeTicks = 12, ShieldRiseTicks = 8, ShieldReturnTicks = 12;
+    private const int ShieldArcTicks = ShieldRiseTicks + ShieldReturnTicks;
+    private int shieldNudgeLeft, shieldArcLeft;
+    private bool wasShieldDashing, wasShieldHit;
+
+    // Сброс отдельно от одежды. Скрытый щит тоже виден при таране, поэтому
+    // сброс невидимых аксессуаров в ResetAttire не должен прерывать его движение.
+    private void ResetShieldPose()
+    {
+        shieldNudgeLeft = shieldArcLeft = 0;
+        wasShieldDashing = wasShieldHit = false;
+    }
+
+    // Вызывается один раз за тик игрока. Повторный рендер теней время не меняет.
+    private void UpdateShieldPose()
+    {
+        if (!Wears(Relic.WispShield) || Player.dead || Player.ghost)
+        {
+            ResetShieldPose();
+            return;
+        }
+
+        // eocHit равен -1 до удара. Ноль — действительный индекс первой цели.
+        // В течение отскока один и тот же индекс сохраняется несколько тиков.
+        bool hit = Player.eocDash > 0 && Player.eocHit >= 0;
+        bool dash = Player.eocDash > 0 && (Player.dash == 2 || hit);
+        if (shieldNudgeLeft > 0) shieldNudgeLeft--;
+        if (shieldArcLeft > 0) shieldArcLeft--;
+        if (dash && !wasShieldDashing && !hit && shieldArcLeft == 0)
+            shieldNudgeLeft = ShieldNudgeTicks;
+        if (hit && !wasShieldHit)
+            shieldArcLeft = ShieldArcTicks;
+
+        wasShieldDashing = dash;
+        wasShieldHit = hit;
+    }
+
+    // Координаты для взгляда вправо и обычной гравитации. При простом рывке
+    // один мягкий импульс длиной до пикселя. При попадании он плавно затухает.
+    private void GetShieldPose(out Vector2 shift, out float tilt)
+    {
+        float pulse = MathF.Sin(MathHelper.Pi * shieldNudgeLeft / ShieldNudgeTicks);
+        float nudge = pulse * pulse;
+        int age = ShieldArcTicks - shieldArcLeft;
+        float t = age <= ShieldRiseTicks ? age / (float)ShieldRiseTicks
+            : shieldArcLeft / (float)ShieldReturnTicks;
+        // Скорость равна нулю на старте, на вершине и в конце движения.
+        float lift = t * t * (3f - 2f * t);
+        nudge *= 1f - lift;
+
+        // Кисть описывает окружность вокруг локтя. В покое рукоять на 6 пикселей
+        // впереди и на 7 ниже локтя. Щит выносится вперёд и поднимается на 12 пикселей.
+        float angle = 1.42f * lift;
+        float sin = MathF.Sin(angle), cos = MathF.Cos(angle);
+        float x = 6f * (cos - 1f) + 7f * sin + .90f * nudge;
+        float y = 7f * (cos - 1f) - 6f * sin - .40f * nudge;
+        shift = Offset(x, y);
+        // Лёгкий наклон на середине дуги. На вершине щит снова вертикален.
+        tilt = .10f * MathF.Sin(MathHelper.Pi * lift) * Player.direction * Player.gravDir;
+    }
+
+    // Скрытый аксессуар остаётся виден до конца возврата, включая последние
+    // кадры, когда штатный таймер eocDash уже обнулился.
+    private bool WispShieldBash => Wears(Relic.WispShield) && (shieldArcLeft > 0 ||
+        shieldNudgeLeft > 0 || (Player.eocDash > 0 && (Player.dash == 2 || Player.eocHit >= 0)));
+
     // Terraria сама выбирает кадр головы, поворот и положение относительно глаз.
     // Реальные слоты брони и надетые предметы не меняются. Чужой шлем сохраняет приоритет.
     public override void FrameEffects()
     {
-        if (!VisibleLeader(Relic.LostShroud) || Player.dead || Player.ghost) return;
+        if (Player.dead || Player.ghost) return;
+
+        // Как у Щита Ктулху, скрытый щит появляется на время тарана.
+        // Оставляем видимый щит из слота стиля, если игрок уже выбрал его.
+        if (WispShieldBash && Player.shield <= 0)
+            Player.shield = EquipLoader.GetEquipSlot(Mod, nameof(WispShield), EquipType.Shield);
+
+        if (!VisibleLeader(Relic.LostShroud)) return;
         if (Player.head <= 0 && !FaceReplacesHead) Player.head = LostShroud.OpenHood;
         else if (EchoHelmet) Player.head = LostShroud.EchoHoodSlot;
+    }
+
+    // Штатный слой уже выбрал кадр, освещение и краситель. Перемещаем только
+    // готовый рисунок нашего щита, без второй копии и без изменения хитбокса.
+    public override void TransformDrawData(ref PlayerDrawSet drawInfo)
+    {
+        if (Main.dedServ || drawInfo.headOnlyRender || Player.dead || Player.ghost
+            || (shieldArcLeft == 0 && shieldNudgeLeft == 0) || !Wears(Relic.WispShield)) return;
+
+        int slot = EquipLoader.GetEquipSlot(Mod, nameof(WispShield), EquipType.Shield);
+        if ((uint)slot >= TextureAssets.AccShield.Length || Player.shield != slot) return;
+        var shield = TextureAssets.AccShield[slot];
+        if (shield == null || !shield.IsLoaded) return;
+
+        GetShieldPose(out Vector2 shift, out float tilt);
+        var cache = drawInfo.DrawDataCache;
+        for (int i = 0; i < cache.Count; ++i)
+        {
+            DrawData part = cache[i];
+            if (part.texture != shield.Value) continue;
+            // Вращаем вокруг рукояти на ленте Item_Shield, сохраняя исходные
+            // масштаб, отражение и поворот тела. Вторая копия щита не нужна.
+            Vector2 delta = (shift * part.scale).RotatedBy(part.rotation);
+            if (tilt != 0f && part.sourceRect is Rectangle frame)
+            {
+                int row = FrameRow(frame);
+                Vector2 grip = new(row is >= 1 and <= 4 ? 24f : 26f,
+                    row == 5 || Raised(row) ? 36f : 38f);
+                Vector2 pivot = OnSprite(part, frame, grip);
+                part.position = pivot + (part.position - pivot).RotatedBy(tilt);
+                part.rotation += tilt;
+            }
+            part.position += delta;
+            cache[i] = part;
+        }
     }
 
     public override void ModifyDrawInfo(ref PlayerDrawSet d)
@@ -258,12 +368,26 @@ public sealed partial class RelicPlayer
                 int tilt = Math.Clamp((int)MathF.Round(3.5f + 3.5f * sway), 0, 7);
                 Wear(q, Trim.Band, 0, pin, flip, bell, d.colorArmorLegs, Player.legRotation);
                 Wear(q, style, tilt, pin, flip, bell, d.colorArmorLegs, Player.legRotation);
+                // У собранного Колокола поверх бронзы видны золотой обод и бирюзовый язычок.
+                // Обе части используют один кадр качания, точку крепления и краситель.
+                if (bell == Relic.StillBell)
+                    Wear(q, Trim.Gold, tilt, pin, flip, bell, d.colorArmorLegs, Player.legRotation);
             }
         }
         if (heart == Relic.PulseRoot)
             Wear(q, Trim.Belt, frame, body + Offset(0, 5), flip, heart, d.colorArmorBody, Player.bodyRotation);
         if (heart == Relic.HollowHeart)
             Wear(q, Trim.Cord, frame, body + Offset(0, -3), flip, heart, d.colorArmorBody, Player.bodyRotation);
+
+        // Если видны оба предмета, камень уже вставлен в щит. Отдельная подвеска
+        // крепится на груди и повторяет поворот тела, направление и гравитацию.
+        if (VisibleLeader(Relic.WispPendant))
+        {
+            Vector2 pin = body + Offset(4, -3).RotatedBy(Player.bodyRotation);
+            Pair(q, Folder(Relic.WispPendant) + "/Wear/Charm", 14, 16, tick / 4,
+                pin, flip, Dyes[(int)Relic.WispPendant], rotation: Player.bodyRotation,
+                lighting: d.colorArmorBody);
+        }
 
         if (book is Relic.DeadDiary or Relic.ErasedLedger)
         {
