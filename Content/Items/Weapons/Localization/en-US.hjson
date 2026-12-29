@@ -1,0 +1,50 @@
+Mods: {
+	gegwdwdw: {
+		// Ключи предметов совпадают с русской локализацией.
+		Items: {
+			SoulCenser: {
+				DisplayName: ghostvine
+				Tooltip:
+					'''
+					Hold left-click to whirl the dagger and censer
+					The chain strikes every enemy inside the circle
+					'''
+			}
+
+			EchoSleeve: {
+				DisplayName: phantom pain
+				Tooltip:
+					'''
+					Left-click to crush enemies at your cursor between spectral hands
+					Hold right-click to release a stream of spirits
+					'''
+			}
+		}
+
+		// Дальность и время заряда для Shift берём из настроек оружия.
+		WraithInfo: {
+			Hint: Hold Shift for details
+			SoulCenser:
+				'''
+				Tap once for a full turn.
+				Grip the chain at its midpoint and swing both ends in a {2}-tile radius.
+				The chain passes through blocks and hits each enemy once per turn.
+				'''
+			EchoSleeve:
+				'''
+				The hands close where you aim and hit each target once.
+				The grasp reaches up to {3} tiles and stops at walls.
+				Hold right-click for {0} s to fire. Release early to cancel.
+				The stream travels up to {4} tiles and stops at the first enemy or obstacle.
+				Spirits burst out on impact, hitting enemies within {1} tiles.
+				'''
+		}
+
+		// Источники урона для игровых сообщений.
+		Projectiles: {
+			CenserCast.DisplayName: ghostvine
+			SleeveCast.DisplayName: stream of spirits
+			WraithRake.DisplayName: spectral grasp
+		}
+	}
+}
