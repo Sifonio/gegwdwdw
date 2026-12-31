@@ -54,9 +54,7 @@ public sealed partial class RelicPlayer
         else if (!Enabled(id)) Add(Hint(Shows(id) ? "Vanity" : "Equip"), note);
         else
         {
-            // У подвески нет постоянного бонуса. Для этой ветки ниже выводим
-            // состояние режима вместо безусловной надписи «Действует».
-            if (branch != Branch.Gale) Add(Hint("Active"), good);
+            Add(Hint("Active"), good);
             if (!Player.HeldItem.DamageType.CountsAsClass(Spirit.Instance))
             {
                 if (bell && !State.WardReady) Add(Hint("WardWeapon"), warning);
@@ -91,7 +89,7 @@ public sealed partial class RelicPlayer
                     break;
             }
             // Пассивные свойства остаются активны, даже когда персонаж без полного комплекта.
-            if (veil || branch is Branch.Flight or Branch.Gale)
+            if (veil || branch == Branch.Flight)
             {
                 if (Player.GetModPlayer<PhasePlayer>().EquippedDuration == 0) Add(Hint("Armor"), warning);
                 else if (hour.Active) Add(PendulumRules.Text("SpiritLock"), warning);
@@ -105,13 +103,7 @@ public sealed partial class RelicPlayer
         // Подробные правила не загромождают короткое описание при обычном наведении.
         if (!expanded) { Add(Hint("Shift"), Color.LightGray); return; }
         if (node.Stats.Damage > 0) Add(Hint("Minimum"), note);
-        // Shift раскрывает правило выбора камня, обе оси движения и действие щита вне фазы.
-        if (branch == Branch.Gale)
-        {
-            if (id == Relic.WispShield) Add(Hint("WispDash"), note);
-            Add(Hint("Gale"), note);
-        }
-        else if (id is Relic.LostPage or Relic.SpiritQuill) Add(Hint("PagePair"), note);
+        if (id is Relic.LostPage or Relic.SpiritQuill) Add(Hint("PagePair"), note);
         else if (id is Relic.RustClapper or Relic.BellShell) Add(Hint("BellPair"), note);
         else if (node.Rank < 5) Add(Hint("Stack"), note);
         if (branch == Branch.Book) Add(Hint("Pages"), note);

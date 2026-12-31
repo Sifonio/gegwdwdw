@@ -43,26 +43,42 @@ Mods: {
 			}
 
 			BoneScratchers: {
-				// DisplayName: Bone Scratchers
-				// Tooltip: ""
+				DisplayName: Костяные когти
+				Tooltip:
+					'''
+					Удерживайте кнопку атаки для серии ударов
+					Третья атака наносит два перекрёстных удара по 80% урона
+					'''
 			}
 
 			DimSoulBlade: {
-				// DisplayName: Dim Soul Blade
-				// Tooltip: ""
+				DisplayName: Клинок угасшей души
+				Tooltip:
+					'''
+					Удерживайте кнопку атаки для серии взмахов
+					Третий взмах бьёт по кругу и наносит на 50% больше урона
+					'''
 			}
 
 			RustedStiletto: {
-				// DisplayName: Rusted Stiletto
-				// Tooltip: ""
+				DisplayName: Ржавый стилет
+				Tooltip:
+					'''
+					Удерживайте кнопку атаки для серии выпадов
+					Третья атака наносит три быстрых укола по 62,5% урона
+					'''
 			}
 
 			WoodenScythe: {
-				// DisplayName: Wooden Scythe
-				// Tooltip: ""
+				DisplayName: Деревянная коса
+				Tooltip:
+					'''
+					Удерживайте кнопку атаки для серии взмахов
+					Третий взмах задевает врагов вокруг вас и наносит на 65% больше урона
+					'''
 			}
 		}
 
-		// Projectiles.EchoStrike.DisplayName: Echo Strike
+		Projectiles.EchoStrike.DisplayName: Удар эха
 	}
 }

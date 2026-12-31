@@ -44,22 +44,38 @@ Mods: {
 
 			BoneScratchers: {
 				DisplayName: Bone Scratchers
-				Tooltip: ""
+				Tooltip:
+					'''
+					Hold attack to chain strikes
+					The third attack delivers two crossing slashes for 80% damage each
+					'''
 			}
 
 			DimSoulBlade: {
 				DisplayName: Dim Soul Blade
-				Tooltip: ""
+				Tooltip:
+					'''
+					Hold attack to chain swings
+					The third swing hits all around you for 50% more damage
+					'''
 			}
 
 			RustedStiletto: {
 				DisplayName: Rusted Stiletto
-				Tooltip: ""
+				Tooltip:
+					'''
+					Hold attack to chain thrusts
+					The third attack delivers three quick stabs for 62.5% damage each
+					'''
 			}
 
 			WoodenScythe: {
 				DisplayName: Wooden Scythe
-				Tooltip: ""
+				Tooltip:
+					'''
+					Hold attack to chain swings
+					The third swing sweeps around you for 65% more damage
+					'''
 			}
 		}
 

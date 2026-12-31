@@ -1,5 +1,6 @@
 using Terraria.ID;
-using Terraria.ModLoader;
+using gegwdwdw.Content.Items.Materials;
+using gegwdwdw.Content.Items.Placeable;
 using gegwdwdw.Animation;
 using gegwdwdw.Common;
 
@@ -15,8 +16,10 @@ public sealed class DimSoulBlade : EchoWeapon
     public override void AddRecipes()
     {
         CreateRecipe()
-            .AddRecipeGroup(RecipeGroupID.Wood, 6)
-            .AddTile(TileID.WorkBenches)
+            .AddIngredient<AshenWoodItem>(10)
+            .AddIngredient<DeadSoul>(5)
+            .AddRecipeGroup(RecipeGroupID.IronBar, 5)
+            .AddTile(TileID.Anvils)
             .Register();
     }
 }

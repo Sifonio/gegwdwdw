@@ -10,7 +10,7 @@ using gegwdwdw.Content.Walls;
 
 namespace gegwdwdw.Common.Systems
 {
-    public class AshenBiomeGen : ModSystem
+    public partial class AshenBiomeGen : ModSystem
     {
         internal static int SavedEvilMidFixer;
         internal static int SavedSnowLeft;
@@ -107,7 +107,7 @@ namespace gegwdwdw.Common.Systems
         }
     }
 
-    public class AshenBiomePass : GenPass
+    public partial class AshenBiomePass : GenPass
     {
         public AshenBiomePass(string name, double loadWeight) : base(name, loadWeight) { }
 
@@ -182,6 +182,8 @@ namespace gegwdwdw.Common.Systems
             int edgeWidth = Math.Min(actualWidth / 4, Math.Clamp(actualWidth / 12, 32, 48));
             int edgeSeed = (int)(noiseSeed * 1000000);
 
+            int[] lowerEdge = new int[actualWidth + 1];
+
             // 4. Полностью зачищаем чужие деревья (включая жёлтую иву, сакуру, пальмы, кактусы)
             // и заменяем блоки/стены внутри области биома
             for (int x = leftX; x <= rightX; x++)
@@ -197,6 +199,7 @@ namespace gegwdwdw.Common.Systems
                     (int)(surfaceApprox + 25 + (maxDepth - surfaceApprox) * Math.Pow(depthCurve, 0.55)) + wave
                 );
 
+                lowerEdge[x - leftX] = bottomY;
                 for (int y = 40; y <= bottomY; y++)
                 {
                     Tile tile = Main.tile[x, y];
@@ -226,6 +229,22 @@ namespace gegwdwdw.Common.Systems
 
                     ushort type = tile.TileType;
 
+                    if (type == TileID.BreakableIce)
+                    {
+                        // Этот же тип образует целые толщи хрупкого льда в пещерах.
+                        // На воде убираем только крышку, в породе сохраняем рельеф.
+                        Tile above = Main.tile[x, y - 1];
+                        Tile below = Main.tile[x, y + 1];
+                        if (above.HasTile && Main.tileContainer[above.TileType])
+                            tile.TileType = (ushort)ModContent.TileType<AshenWoodTile>();
+                        else if (below.LiquidAmount > 0 && below.LiquidType == LiquidID.Water &&
+                            (!above.HasTile || above.TileType == TileID.WaterDrip))
+                            tile.ClearTile();
+                        else
+                            tile.TileType = stoneType;
+                        continue;
+                    }
+
                     if (IsForeignTreeOrPlant(type))
                     {
                         tile.ClearTile();
@@ -240,7 +259,7 @@ namespace gegwdwdw.Common.Systems
                         tile.TileType = grassType;
                     }
                     else if (type == TileID.Dirt || type == TileID.ClayBlock ||
-                             type == TileID.Mud || type == TileID.SnowBlock ||
+                             type == TileID.Mud || type == TileID.SnowBlock || type == TileID.Slush ||
                              type == TileID.Sand || type == TileID.HardenedSand ||
                              type == TileID.Ebonsand || type == TileID.Crimsand ||
                              type == TileID.CorruptHardenedSand || type == TileID.CrimsonHardenedSand)
@@ -249,7 +268,7 @@ namespace gegwdwdw.Common.Systems
                     }
                     else if (type == TileID.Stone || type == TileID.Ebonstone ||
                              type == TileID.Crimstone || type == TileID.IceBlock ||
-                             type == TileID.CorruptIce || type == TileID.FleshIce ||
+                             type == TileID.CorruptIce || type == TileID.FleshIce || type == TileID.HallowedIce ||
                              type == TileID.Sandstone || type == TileID.CorruptSandstone ||
                              type == TileID.CrimsonSandstone)
                     {
@@ -276,6 +295,11 @@ namespace gegwdwdw.Common.Systems
                     }
                 }
             }
+
+            // Расширяем сухие пещеры только в новой генерации, до пересчёта рамок.
+            CarveGrottos(leftX, rightX, lowerEdge, edgeSeed, soilType, stoneType, soilWallType, stoneWallType);
+
+            PlaceTreasuries(leftX, rightX, lowerEdge, edgeWidth, edgeSeed, soilType, stoneType, soilWallType, stoneWallType);
 
             // 6. Обновляем рамки и слияния всех блоков и стен биома
             for (int x = leftX - 2; x <= rightX + 2; x++)

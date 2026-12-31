@@ -94,26 +94,3 @@ public sealed class AshenWoodPlatformTile : AshFurnitureTile
     }
     public override bool Slope(int i, int j) => true;
 }
-
-// Terraria сама открывает и закрывает двери, включая действия NPC и сетевую синхронизацию.
-public sealed class AshenWoodDoorTile : AshFurnitureTile
-{
-    protected override int Model => TileID.ClosedDoor;
-    protected override void Configure()
-    {
-        TileID.Sets.OpenDoorID[Type] = ModContent.TileType<AshenWoodDoorOpenTile>();
-        TileID.Sets.NotReallySolid[Type] = true;
-        TileID.Sets.DrawsWalls[Type] = true;
-    }
-}
-
-public sealed class AshenWoodDoorOpenTile : AshFurnitureTile
-{
-    protected override int Model => TileID.OpenDoor;
-    protected override string ItemName => nameof(AshenWoodDoor);
-    protected override void Configure()
-    {
-        TileID.Sets.CloseDoorID[Type] = ModContent.TileType<AshenWoodDoorTile>();
-        TileID.Sets.HousingWalls[Type] = true;
-    }
-}

@@ -1,5 +1,6 @@
 using Terraria.ID;
-using Terraria.ModLoader;
+using gegwdwdw.Content.Items.Materials;
+using gegwdwdw.Content.Items.Placeable;
 using gegwdwdw.Animation;
 using gegwdwdw.Common;
 
@@ -15,8 +16,10 @@ public sealed class RustedStiletto : EchoWeapon
     public override void AddRecipes()
     {
         CreateRecipe()
-            .AddRecipeGroup(RecipeGroupID.Wood, 3)
-            .AddTile(TileID.WorkBenches)
+            .AddIngredient<AshenWoodItem>(5)
+            .AddIngredient<DeadSoul>(3)
+            .AddRecipeGroup(RecipeGroupID.IronBar, 3)
+            .AddTile(TileID.Anvils)
             .Register();
     }
 }

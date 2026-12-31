@@ -31,31 +31,18 @@ Mods: {
 			Crossout: Росчерк • {0}
 			WardHits: Заряд оболочки • {0} из {1}
 			WardReady: Оболочка активна до следующего удара
-			WardProtection: Следующий удар нанесёт на {0}% меньше урона
 			WardWeapon: Для зарядки оболочки нужны попадания Spirit
 			Ward: Оболочки не накапливаются. При смене колокола заряд пропадает.
 			Step: Призрачный шаг • {0}
+			StepSpeed: +{0}% к скорости передвижения
 			Judgment: Семь свидетелей • {0} из 7
 			Court: Семь свидетелей • {0}
 			Phase: Режим Духа • {0}
 			Inside: В Режиме Духа • {0}
 			Power: Бонус к урону Spirit • {0}
+			Echo: Урон Spirit повышен на {0}% после выхода из Режима Духа
 			Dive: Удар при посадке • {0}
 			Shift: Удерживайте Shift для подробностей
-			// The status icon reads the equipped bonus. Hold Shift to see the movement rules.
-			RushSpeed: +{0}% к скорости передвижения в Режиме Духа
-			WispDash:
-				'''
-				На свободном пути рывок длиннее на 3 блока.
-				При попадании вы отскакиваете и ненадолго становитесь неуязвимы.
-				Рывок и защита работают и вне Режима Духа.
-				'''
-			Gale:
-				'''
-				Камень ускоряет движение духа вбок, вверх и вниз.
-				Ускорение исчезает при выходе из режима или снятии предмета.
-				Бонусы скорости подвески и щита не складываются.
-				'''
 			Damage:
 				'''
 				Урон срабатываний считается до крита и защиты.
@@ -220,7 +207,7 @@ Mods: {
 				Tooltip:
 					'''
 					+2 к защите и +5% к урону Spirit
-					Откат короче на 4%
+					Время восстановления Режима Духа сокращено на 4%
 					После выхода из Режима Духа +20% к скорости передвижения на 3 с
 					После выхода ещё +8% к урону Spirit на 2,5 с
 					'''
@@ -321,53 +308,46 @@ Mods: {
 					'''
 			}
 
-			// Terraria displays damage, crit chance, knockback and defense. These short tooltips are always visible.
-			WispPendant: {
-				DisplayName: Подвеска вольного духа
-				Tooltip: В Режиме Духа +50% к скорости передвижения
-			}
-
-			WispShield: {
-				DisplayName: Щит вольного духа
-				Tooltip:
-					'''
-					Позволяет совершать рывок и бить врагов щитом
-					Дважды нажмите влево или вправо
-					В Режиме Духа +50% к скорости передвижения
-					'''
-			}
-
 			MossTuft: {
 				DisplayName: Клочок мха
 				Tooltip: Собирается с Моховика в пепельном биоме днём.
+			}
+
+			EchoDroplet: {
+				DisplayName: Капля эха
+				Tooltip: Хранит голоса Омутницы и Длинноногого плакальщика.
+			}
+
+			RustyRing: {
+				DisplayName: Ржавое кольцо
+				Tooltip: Звено цепи Звонаря без рук.
 			}
 
 			GlassTear: {
 				DisplayName: Стеклянная слеза
 				Tooltip: Осколок крыла Стеклокрыла. Встречается в хардмоде.
 			}
+
+			MirrorTag: {
+				DisplayName: Зеркальная бирка
+				Tooltip: Собиратель имён появляется ночью после первого механического босса.
+			}
 		}
 
 		Buffs: {
-			SpectralWard: {
-				DisplayName: Призрачная оболочка
-				Description: Снижает урон от следующего удара
-			}
-
-			SpiritInvulnerability: {
-				DisplayName: Режим Духа
-				Description: Вы неуязвимы, пока действует Режим Духа
-			}
-
-			// Fallback text while the equipped bonus is unavailable.
-			SpectralRush: {
-				DisplayName: Призрачный порыв
-				Description: Ускоряет передвижение в Режиме Духа
-			}
-
 			PriceOfTime: {
 				DisplayName: Цена времени
 				Description: Защита равна нулю до конца действия.
+			}
+
+			VeilStep: {
+				DisplayName: Призрачный шаг
+				Description: Скорость передвижения повышена
+			}
+
+			SpiritAfterglow: {
+				DisplayName: Послесвечение
+				Description: После выхода из Режима Духа урон Spirit повышен
 			}
 
 			BorrowedTime: {
