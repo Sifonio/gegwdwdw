@@ -1,0 +1,11 @@
+using Terraria;
+using Terraria.ModLoader;
+
+namespace gegwdwdw.Content.Items.Weapons;
+
+// У кусаригамы только один приём на ЛКМ. ПКМ остаётся свободной для взаимодействия с миром.
+public sealed class SoulCenser : WraithWeapon
+{
+    public override void SetDefaults()
+        => Setup<CenserCast>(32, ArmsBalance.CenserPower, ArmsBalance.CenserTicks, 3.5f);
+}
