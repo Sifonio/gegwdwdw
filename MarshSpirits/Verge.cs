@@ -2,6 +2,7 @@ using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
+using Terraria.Audio;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -24,7 +25,38 @@ public sealed class Mossling : SpiritMob
         Rest => 20 + Age / 5 % 4,
         _ => Age / 6 % 8
     };
-    public override void SetDefaults() => Stats(24, 26, 76, 3, 18, .65f, false);
+    // Файлы лежат в MarshSpirits/Sounds. В пути для tModLoader расширение .wav не пишем.
+    private const string SoundRoot = "gegwdwdw/MarshSpirits/Sounds/Mossling";
+
+    // При попадании игра выбирает один из трёх хрустов мха (Hit1, Hit2 или Hit3).
+    // Небольшой разброс высоты тона делает серию ударов менее однообразной.
+    private static readonly SoundStyle MossHit = new(SoundRoot + "Hit", 3)
+    {
+        Volume = .42f,
+        PitchVariance = .09f,
+        // Общий предел для всех вариантов, чтобы при частых ударах звук не накапливался.
+        MaxInstances = 3,
+        SoundLimitBehavior = SoundLimitBehavior.IgnoreNew
+    };
+
+    // При гибели слышно, как рвутся корни и лопаются пузырьки в трясине.
+    private static readonly SoundStyle MossDeath = new(SoundRoot + "Death")
+    {
+        Volume = .50f,
+        PitchVariance = .05f,
+        MaxInstances = 2,
+        SoundLimitBehavior = SoundLimitBehavior.IgnoreNew
+    };
+
+    public override void SetDefaults()
+    {
+        Stats(24, 26, 76, 3, 18, .65f, false);
+        // Stats сначала задаёт общие звуки болотных духов. Меняем их только у Моховика.
+        // Игра воспроизводит оба звука сама, повторять их в HitEffect не нужно.
+        NPC.HitSound = MossHit;
+        NPC.DeathSound = MossDeath;
+    }
+
     // Сохраняем нижнюю точку у земли при смене формы и при сетевой коррекции.
     private void FitBody()
     {

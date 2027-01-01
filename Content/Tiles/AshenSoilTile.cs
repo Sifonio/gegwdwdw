@@ -1,3 +1,4 @@
+using gegwdwdw.Content.Items.Placeable;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -5,7 +6,7 @@ using Terraria.ModLoader;
 
 namespace gegwdwdw.Content.Tiles
 {
-    public class AshenSoilTile : ModTile
+    public class AshenSoilTile : AshenCaveTerrain
     {
         public override void SetDrawPositions(int i, int j, ref int width, ref int offsetY,
             ref int height, ref short tileFrameX, ref short tileFrameY)
@@ -15,6 +16,7 @@ namespace gegwdwdw.Content.Tiles
 
         public override void SetStaticDefaults()
         {
+            base.SetStaticDefaults();
             Main.tileSolid[Type] = true;
             Main.tileMergeDirt[Type] = true;
             Main.tileBlockLight[Type] = true;
@@ -36,7 +38,7 @@ namespace gegwdwdw.Content.Tiles
             HitSound = SoundID.Dig;
             MineResist = 1f;
 
-            AddMapEntry(new Color(95, 92, 88)); // Цвет на миникарте
+            AddMapEntry(new Color(95, 92, 88), ModContent.GetInstance<AshenSoilItem>().DisplayName); // Цвет на миникарте
         }
     }
 }

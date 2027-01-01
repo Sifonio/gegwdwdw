@@ -1,3 +1,4 @@
+using gegwdwdw.Content.Items.Placeable;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -38,7 +39,7 @@ namespace gegwdwdw.Content.Tiles
 
             DustType = DustID.Ash;
             HitSound = SoundID.Dig;
-            AddMapEntry(new Color(74, 84, 64));
+            AddMapEntry(new Color(74, 84, 64), ModContent.GetInstance<AshenGrassItem>().DisplayName);
         }
 
         public override void PostSetupTileMerge()

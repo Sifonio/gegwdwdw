@@ -9,7 +9,7 @@ Items: {
 		DisplayName: Разрыв ветра
 		Tooltip:
 			'''
-			Режет по горизонтали перед собой, чередуя направления.
+			Взмахи чередуются слева направо и справа налево.
 			Каждый взмах выпускает три вихря в сторону курсора.
 			'''
 	}
@@ -18,8 +18,8 @@ Items: {
 		DisplayName: Поглощающий сгусток
 		Tooltip:
 			'''
-			Удерживай атаку, чтобы надуть духа.
-			Он плавно покачивается и наносит урон, пока ты держишь кнопку.
+			Удерживайте кнопку атаки, чтобы дух раздулся.
+			Пока кнопка зажата, дух покачивается и наносит урон.
 			'''
 	}
 
@@ -27,15 +27,20 @@ Items: {
 		DisplayName: Рапира
 		Tooltip:
 			'''
-			Два встречных разреза и двойной росчерк с шестью призрачными клинками.
-			Попадание по врагу сокращает откат режима духа на {0:0.##} с.
-			В форме духа рапира восстанавливает здоровье в размере {1:0.##}% от нанесённого урона.
+			После двух встречных взмахов двойной росчерк выпускает шесть призрачных клинков.
+			Каждое попадание по врагу сокращает перезарядку режима духа на {0:0.##} с.
+			В режиме духа рапира восстанавливает здоровье в размере {1:0.##}% от нанесённого урона.
 			'''
 	}
 
 	SpiritSlime: {
-		DisplayName: Духовная слизь
+		DisplayName: Призрачная слизь
 		Tooltip: ""
+	}
+
+	DeadSoul: {
+		DisplayName: Мёртвая душа
+		Tooltip: Выпадает из врагов, убитых на кладбище
 	}
 
 	ShadowShard: {
@@ -49,38 +54,43 @@ Items: {
 	}
 
 	AshenSoilItem: {
-		// Tooltip: ""
-		// DisplayName: Ashen Soil Item
+		Tooltip: ""
+		DisplayName: Пепельная земля
 	}
 
 	AshenStoneItem: {
-		// Tooltip: ""
-		// DisplayName: Ashen Stone Item
+		Tooltip: ""
+		DisplayName: Пепельный камень
 	}
 
 	AshenGrassItem: {
-		// Tooltip: ""
-		// DisplayName: Ashen Grass Item
+		Tooltip: ""
+		DisplayName: Пепельная трава
 	}
 
 	AshenSoilWallItem: {
-		// DisplayName: Ashen Soil Wall Item
-		// Tooltip: ""
+		DisplayName: Стена из пепельной земли
+		Tooltip: ""
 	}
 
 	AshenStoneWallItem: {
-		// DisplayName: Ashen Stone Wall Item
-		// Tooltip: ""
+		DisplayName: Стена из пепельного камня
+		Tooltip: ""
+	}
+
+	AshenWoodWallItem: {
+		DisplayName: Стена из пепельной древесины
+		Tooltip: ""
 	}
 
 	AshenLeafItem: {
-		// DisplayName: Ashen Leaf Item
-		// Tooltip: ""
+		DisplayName: Пепельная листва
+		Tooltip: ""
 	}
 
 	AshenWoodItem: {
 		DisplayName: Пепельная древесина
-		// Tooltip: ""
+		Tooltip: ""
 	}
 
 	CrackedMask: {
@@ -93,7 +103,7 @@ Items: {
 	}
 }
 
-// "Keybinds.Toggle Cheat Panel.DisplayName": Toggle  Cheat  Panel
+"Keybinds.Toggle Cheat Panel.DisplayName": Открыть или закрыть панель читов
 
 // Босс и его миньоны
 NPCs: {
@@ -104,7 +114,7 @@ NPCs: {
 
 Biomes: {
 	AshenBiome: {
-		// DisplayName: Ashen Biome
-		// TownNPCDialogueName: the Ashen Biome
+		DisplayName: Пепельный биом
+		TownNPCDialogueName: Пепельный биом
 	}
 }

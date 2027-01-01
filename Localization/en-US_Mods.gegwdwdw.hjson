@@ -38,6 +38,11 @@ Items: {
 		Tooltip: ""
 	}
 
+	DeadSoul: {
+		DisplayName: Dead Soul
+		Tooltip: Dropped by enemies slain in a Graveyard
+	}
+
 	ShadowShard: {
 		DisplayName: Shadow Shard
 		Tooltip: ""
@@ -50,31 +55,36 @@ Items: {
 
 	AshenSoilItem: {
 		Tooltip: ""
-		DisplayName: Ashen Soil Item
+		DisplayName: Ashen Soil
 	}
 
 	AshenStoneItem: {
 		Tooltip: ""
-		DisplayName: Ashen Stone Item
+		DisplayName: Ashen Stone
 	}
 
 	AshenGrassItem: {
 		Tooltip: ""
-		DisplayName: Ashen Grass Item
+		DisplayName: Ashen Grass
 	}
 
 	AshenSoilWallItem: {
-		DisplayName: Ashen Soil Wall Item
+		DisplayName: Ashen Soil Wall
 		Tooltip: ""
 	}
 
 	AshenStoneWallItem: {
-		DisplayName: Ashen Stone Wall Item
+		DisplayName: Ashen Stone Wall
+		Tooltip: ""
+	}
+
+	AshenWoodWallItem: {
+		DisplayName: Ashen Wood Wall
 		Tooltip: ""
 	}
 
 	AshenLeafItem: {
-		DisplayName: Ashen Leaf Item
+		DisplayName: Ashen Leaves
 		Tooltip: ""
 	}
 
@@ -93,7 +103,7 @@ Items: {
 	}
 }
 
-"Keybinds.Toggle Cheat Panel.DisplayName": Toggle  Cheat  Panel
+"Keybinds.Toggle Cheat Panel.DisplayName": Toggle Cheat Panel
 
 // Босс и его миньоны
 NPCs: {

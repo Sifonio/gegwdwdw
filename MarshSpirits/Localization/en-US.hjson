@@ -1,5 +1,7 @@
 Mods: {
 	gegwdwdw: {
+		MarshBuild: Marsh Spirits V{0}
+
 		NPCs: {
 			Mossling.DisplayName: Mossling
 			Undertow.DisplayName: Porcelain Undertow

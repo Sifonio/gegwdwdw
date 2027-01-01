@@ -103,7 +103,7 @@ public sealed class PhaseHud : ModSystem
         if (!clock.Ready)
         {
             int left = clock.Active ? clock.ActiveLeft : clock.CooldownLeft;
-            string seconds = (Math.Ceiling(left / 6d) / 10d).ToString("0.0");
+            string seconds = (Math.Ceiling(left / 6d) / 10d).ToString("0.0", Language.ActiveCulture.CultureInfo);
             Utils.DrawBorderString(batch, seconds, new Vector2(x, y + SpiritMeter.Height + 19),
                 Color.White, .85f, .5f, 0f);
         }

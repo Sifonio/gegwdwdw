@@ -1,7 +1,7 @@
-Spirit Marsh • Пепельный биом, призрачное оружие и Режим Духа.
+Spirit Marsh • Пепельный биом, призрачное оружие и режим духа.
 
-В этой версии 19 аксессуаров Spirit. Хор эха всегда оставляет «Обрывок тени» и 15–20 единиц ткани теней. Уже полученные реликвии и крылья можно носить как прежде.
-Наденьте полный комплект Эха. Клавиша V включает Режим Духа. Маятник открывает «Час расплаты» на G. Обе кнопки меняются в настройках.
+В этой версии 19 аксессуаров для призрачного оружия. Хор эха всегда оставляет «Обрывок тени» и 15–20 единиц ткани теней. Уже полученные реликвии и крылья можно носить как прежде.
+Наденьте полный комплект эха. Клавиша V включает режим духа. Маятник открывает «Час расплаты» на G. Обе кнопки меняются в настройках.
 
 This build includes 19 Spirit accessories. The Choir of Whispers always drops a Shadow Scrap and 15–20 pieces of Shadow Cloth. Previously obtained relics and wings can still be equipped.
 Equip the Echo armor set and press V to activate Spirit Mode. Press G with the Temple Pendulum for Hour of Reckoning. Both keys can be rebound in Controls.

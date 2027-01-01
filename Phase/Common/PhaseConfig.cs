@@ -58,5 +58,5 @@ public sealed class PhaseSetRule
 
     // Заголовок свёрнутого правила в меню.
     public override string ToString() =>
-        $"{Head?.DisplayName} / {Body?.DisplayName} / {Legs?.DisplayName}  ·  {Seconds:0.##} s";
+        Language.GetTextValue("Mods.gegwdwdw.Phase.SetRuleSummary", Head?.DisplayName, Body?.DisplayName, Legs?.DisplayName, Seconds);
 }

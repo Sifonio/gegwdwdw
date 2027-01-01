@@ -1,5 +1,6 @@
 using Terraria.ID;
-using Terraria.ModLoader;
+using gegwdwdw.Content.Items.Materials;
+using gegwdwdw.Content.Items.Placeable;
 using gegwdwdw.Animation;
 using gegwdwdw.Common;
 
@@ -14,10 +15,11 @@ public sealed class BoneScratchers : EchoWeapon
 
     public override void AddRecipes()
     {
-        var groups = ModContent.GetInstance<WeaponSystem>();
         CreateRecipe()
-            .AddRecipeGroup(RecipeGroupID.Wood, 4)
-            .AddTile(TileID.WorkBenches)
+            .AddIngredient<AshenWoodItem>(6)
+            .AddIngredient<DeadSoul>(8)
+            .AddRecipeGroup(RecipeGroupID.IronBar, 5)
+            .AddTile(TileID.Anvils)
             .Register();
     }
 }
