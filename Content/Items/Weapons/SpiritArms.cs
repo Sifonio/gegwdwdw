@@ -15,7 +15,7 @@ namespace gegwdwdw.Content.Items.Weapons;
 internal static class ArmsBalance
 {
     // Оковы Призрака. Сам замах, провис цепи и следы настраиваются в CenserCast.cs.
-    internal const int CenserPower = 26;       // Урон одного попадания.
+    internal const int CenserPower = 25;       // Урон одного попадания.
     internal const int CenserTicks = 23;       // Тиков на оборот после разгона. Больше = медленнее.
     internal const int SpinRadius = 6 * 16;    // От кисти до острия, включая сам кинжал.
 
