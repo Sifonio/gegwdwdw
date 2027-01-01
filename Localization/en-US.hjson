@@ -86,6 +86,12 @@ Mods: {
 			}
 		}
 
-		Projectiles.EchoStrike.DisplayName: Echo Strike
+		Projectiles: {
+			EchoStrike.DisplayName: Echo Strike
+			FallingChainProjectile.DisplayName: Falling Chain Projectile
+			JudgeFlailProjectile.DisplayName: Judge Flail Projectile
+			VerdictWaveProjectile.DisplayName: Verdict Wave Projectile
+			WastelandShackleProjectile.DisplayName: Wasteland Shackle Projectile
+		}
 	}
 }
