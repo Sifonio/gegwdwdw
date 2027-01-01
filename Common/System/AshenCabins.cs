@@ -98,10 +98,12 @@ namespace gegwdwdw.Common.Systems
                 {
                     Tile t = Main.tile[x, y];
                     t.ClearTile();
-                    if (distance <= 6) SetTreasuryWall(t);
                     if (y == roof || y == floor || (distance == 6 && y < floor - 3) ||
                         (y == r.Top && distance <= 5 && distance >= 4))
                         t.ResetToType(wood);
+                    // Кадр стены шире блока. Оставляем его края под крышей, полом и косяками.
+                    else if (distance < 6)
+                        SetTreasuryWall(t);
                 }
                 if (distance == 5 || distance == 0)
                 {
@@ -125,25 +127,34 @@ namespace gegwdwdw.Common.Systems
     {
         private bool roofsJoined;
         private bool shelvesRemoved;
+        private bool wallsTrimmed;
 
-        public override void ClearWorld() => roofsJoined = shelvesRemoved = false;
-        public override void PostWorldGen() => roofsJoined = shelvesRemoved = true;
+        public override void ClearWorld() => roofsJoined = shelvesRemoved = wallsTrimmed = false;
+        public override void PostWorldGen() => roofsJoined = shelvesRemoved = wallsTrimmed = true;
 
         public override void LoadWorldData(TagCompound tag)
         {
             roofsJoined = tag.GetBool("joinedRoofs");
             shelvesRemoved = tag.GetBool("removedCandleShelves");
+            wallsTrimmed = tag.GetBool("trimmedTreasuryWalls");
         }
 
         public override void SaveWorldData(TagCompound tag)
         {
             tag["joinedRoofs"] = roofsJoined;
             tag["removedCandleShelves"] = shelvesRemoved;
+            tag["trimmedTreasuryWalls"] = wallsTrimmed;
         }
 
         public override void PostWorldLoad()
         {
-            if ((roofsJoined && shelvesRemoved) || Main.netMode == NetmodeID.MultiplayerClient) return;
+            if (Main.netMode == NetmodeID.MultiplayerClient) return;
+            if (!wallsTrimmed)
+            {
+                TrimTreasuryWalls();
+                wallsTrimmed = true;
+            }
+            if (roofsJoined && shelvesRemoved) return;
             int chestType = ModContent.TileType<AshenWoodChestTile>();
             foreach (Chest chest in Main.chest)
             {
@@ -154,6 +165,44 @@ namespace gegwdwdw.Common.Systems
                 Repair(chest.x - 3, chest.y - 4, mirror: false);
             }
             roofsJoined = shelvesRemoved = true;
+        }
+
+        // В старых мирах узнаём обшивку по стене генератора, даже если сундук уже забрали.
+        private static void TrimTreasuryWalls()
+        {
+            if (Main.dungeonX <= 0) return;
+            // Учитываем смещение начала биома от входа в данж и крайние комнаты хижин.
+            bool dungeonOnLeft = Main.dungeonX < Main.maxTilesX / 2;
+            int reach = AshenBiomeGen.GetBiomeWidth() + 180;
+            int left = Math.Max(2, Main.dungeonX - (dungeonOnLeft ? 40 : reach));
+            int right = Math.Min(Main.maxTilesX - 3, Main.dungeonX + (dungeonOnLeft ? reach : 40));
+            int bottom = Math.Min(Main.maxTilesY - 3, (int)Main.rockLayer + 140);
+            int wall = ModContent.WallType<AshenWoodWallUnsafe>();
+            int wood = ModContent.TileType<AshenWoodTile>();
+            int platform = ModContent.TileType<AshenWoodPlatformTile>();
+            int door = ModContent.TileType<AshenWoodDoorTile>();
+            int openDoor = ModContent.TileType<AshenWoodDoorOpenTile>();
+            var border = new List<Point>();
+            for (int x = left; x <= right; x++)
+            for (int y = 40; y <= bottom; y++)
+            {
+                Tile t = Main.tile[x, y];
+                if (t.WallType != wall || !t.HasUnactuatedTile || t.WallColor != 0 || t.TileColor != 0 || t.HasActuator)
+                    continue;
+                if (t.TileType != wood && t.TileType != platform && t.TileType != door && t.TileType != openDoor)
+                    continue;
+                if (Main.tile[x - 1, y].WallType != wall || Main.tile[x + 1, y].WallType != wall ||
+                    Main.tile[x, y - 1].WallType != wall || Main.tile[x, y + 1].WallType != wall)
+                    border.Add(new Point(x, y));
+            }
+
+            // Сначала определяем весь контур, иначе снятие первого ряда откроет следующий.
+            foreach (Point p in border)
+            {
+                Tile t = Main.tile[p.X, p.Y];
+                t.WallType = 0;
+                WorldGen.SquareWallFrame(p.X, p.Y, true);
+            }
         }
 
         private void Repair(int center, int top, bool mirror)

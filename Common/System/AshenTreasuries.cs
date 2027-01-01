@@ -184,8 +184,14 @@ namespace gegwdwdw.Common.Systems
                     Tile t = Main.tile[x, y];
                     if (Main.wallDungeon[t.WallType] || (t.HasTile && Main.tileDungeon[t.TileType])) continue;
                     bool frame = x == r.Left || x == r.Right - 1 || y == r.Top || y == r.Bottom - 1;
-                    if (!frame || t.WallType != 0)
+                    // Под общим перекрытием фон продолжается за лестницами и платформами.
+                    if (!frame || SharedFloor(x, y))
                         SetTreasuryWall(t);
+                    else if (t.WallType == house.WallType)
+                    {
+                        t.WallType = 0;
+                        t.WallColor = 0;
+                    }
                     if (!t.HasTile) continue;
                     int id = t.TileType;
                     if (id is TileID.Containers or TileID.Containers2)
@@ -225,6 +231,13 @@ namespace gegwdwdw.Common.Systems
             // Подвешиваем фонарь на свободном участке потолка.
             for (int x = r.Left + 2; x < r.Right - 2; x++)
                 if (Place<AshenWoodLanternTile>(x, r.Top + 1)) break;
+
+            bool SharedFloor(int x, int y)
+            {
+                if (x == r.Left || x == r.Right - 1) return false;
+                return house.Rooms.Any(other => x > other.Left && x < other.Right - 1 &&
+                    ((y == r.Top && y == other.Bottom - 1) || (y == r.Bottom - 1 && y == other.Top)));
+            }
         }
 
         private static void AddEntrance(int x, int dx, int floor, ushort wood, ushort soil, ushort stone)
