@@ -1,3 +1,4 @@
+using gegwdwdw.Content.Items.Placeable;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -18,7 +19,7 @@ namespace gegwdwdw.Content.Tiles
 
             DustType = DustID.Grass;
             HitSound = SoundID.Grass;
-            AddMapEntry(new Color(92, 94, 78));
+            AddMapEntry(new Color(92, 94, 78), ModContent.GetInstance<AshenLeafItem>().DisplayName);
         }
     }
 }

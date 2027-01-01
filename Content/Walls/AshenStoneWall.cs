@@ -1,3 +1,4 @@
+using gegwdwdw.Content.Items.Placeable;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using gegwdwdw.Content.Tiles;
@@ -16,7 +17,7 @@ namespace gegwdwdw.Content.Walls
         {
             Main.wallHouse[Type] = true;
             DustType = DustID.Stone;
-            AddMapEntry(new Color(35, 36, 40));
+            AddMapEntry(new Color(35, 36, 40), ModContent.GetInstance<AshenStoneWallItem>().DisplayName);
         }
     }
 }

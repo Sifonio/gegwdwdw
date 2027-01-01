@@ -26,6 +26,12 @@ Mods: {
 	}
 
 	gegwdwdw: {
+		RecipeGroups: {
+			Metals: Copper or Tin Bar
+			CopperOrTinBar: Copper or Tin Bar
+			Remains: Rotten Chunk or Vertebra
+		}
+
 		Items: {
 			EchoGreaves: {
 				DisplayName: Echo Greaves
@@ -34,6 +40,7 @@ Mods: {
 
 			EchoHood: {
 				DisplayName: Echo Hood
+				SetBonus: +{0} defense
 				Tooltip: ""
 			}
 

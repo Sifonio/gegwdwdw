@@ -26,20 +26,27 @@ Mods: {
 	}
 
 	gegwdwdw: {
+		RecipeGroups: {
+			Metals: Медный или оловянный слиток
+			CopperOrTinBar: Медный или оловянный слиток
+			Remains: Гнилой кусок или позвонок
+		}
+
 		Items: {
 			EchoGreaves: {
-				// DisplayName: Echo Greaves
-				// Tooltip: ""
+				DisplayName: Поножи эха
+				Tooltip: ""
 			}
 
 			EchoHood: {
-				// DisplayName: Echo Hood
-				// Tooltip: ""
+				DisplayName: Капюшон эха
+				SetBonus: +{0} к защите
+				Tooltip: ""
 			}
 
 			EchoMantle: {
-				// DisplayName: Echo Mantle
-				// Tooltip: ""
+				DisplayName: Накидка эха
+				Tooltip: ""
 			}
 
 			BoneScratchers: {

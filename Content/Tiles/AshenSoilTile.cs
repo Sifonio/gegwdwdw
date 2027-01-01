@@ -1,3 +1,4 @@
+using gegwdwdw.Content.Items.Placeable;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -37,7 +38,7 @@ namespace gegwdwdw.Content.Tiles
             HitSound = SoundID.Dig;
             MineResist = 1f;
 
-            AddMapEntry(new Color(95, 92, 88)); // Цвет на миникарте
+            AddMapEntry(new Color(95, 92, 88), ModContent.GetInstance<AshenSoilItem>().DisplayName); // Цвет на миникарте
         }
     }
 }

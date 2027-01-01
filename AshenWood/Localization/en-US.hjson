@@ -111,21 +111,6 @@ Mods: {
 					Not consumed on use
 					'''
 			}
-
-			EchoDroplet: {
-				DisplayName: Echo Droplet
-				Tooltip: ""
-			}
-
-			MirrorTag: {
-				DisplayName: Mirror Tag
-				Tooltip: ""
-			}
-
-			RustyRing: {
-				DisplayName: Rusty Ring
-				Tooltip: ""
-			}
 		}
 	}
 }

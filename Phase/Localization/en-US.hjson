@@ -3,6 +3,7 @@ Mods: {
 		Keybinds.EchoPhase.DisplayName: Spirit Mode
 
 		Phase: {
+			SetRuleSummary: "{0} / {1} / {2}  ·  {3:0.##} s"
 			Ready: Spirit Mode
 			Active: Spirit Mode
 			Cooling: Spirit Mode

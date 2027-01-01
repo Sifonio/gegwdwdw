@@ -117,28 +117,21 @@ public sealed class PhasePlayer : ModPlayer
             string key = keys.Count == 0 ? Language.GetTextValue($"Mods.{Mod.Name}.Phase.Unbound")
                 : string.Join(" / ", keys);
             string extra = Language.GetTextValue($"Mods.{Mod.Name}.Phase.Bonus", key,
-                (EquippedDuration / 60f).ToString("0.##"), (recovery / 60f).ToString("0.##"),
+                (EquippedDuration / 60f).ToString("0.##", Language.ActiveCulture.CultureInfo), (recovery / 60f).ToString("0.##", Language.ActiveCulture.CultureInfo),
                 PhaseRules.TransparencyPercent, PhaseRules.CritBonusPoints, PhaseRules.SpeedBonusPercent);
             Player.setBonus = string.IsNullOrEmpty(Player.setBonus) ? extra : Player.setBonus + "\n" + extra;
         }
     }
-
-    // Процент реликвии берём от обычной скорости духа по обеим осям. Например,
-    // при базовых 8 пикселях за тик по вертикали с подвеской или щитом получаем 12.
-    // Значение берём после проверки слотов, чтобы сразу заметить снятие предмета.
-    private float SpiritMovementMultiplier => PhaseRules.SpeedMultiplier *
-        (1f + Player.GetModPlayer<RelicPlayer>().SpiritSpeedPercent / 100f);
 
     // Игра уже учла ботинки и остальные модификаторы. Масштабируем итоговые
     // пределы бега и разгон один раз за тик. Текущую скорость каждый кадр не умножаем.
     public override void PostUpdateRunSpeeds()
     {
         if (!Clock.Active) return;
-        float multiplier = SpiritMovementMultiplier;
-        Player.maxRunSpeed *= multiplier;
-        Player.accRunSpeed *= multiplier;
-        Player.runAcceleration *= multiplier;
-        Player.runSlowdown *= multiplier;
+        Player.maxRunSpeed *= PhaseRules.SpeedMultiplier;
+        Player.accRunSpeed *= PhaseRules.SpeedMultiplier;
+        Player.runAcceleration *= PhaseRules.SpeedMultiplier;
+        Player.runSlowdown *= PhaseRules.SpeedMultiplier;
     }
 
     // Перед перемещением гасим ускорение. gravDir учитывает перевёрнутую гравитацию.
@@ -148,7 +141,7 @@ public sealed class PhasePlayer : ModPlayer
         Player.gravity = 0f;
         // Гасим падение. Без клавиш игрок зависает, горизонтальное управление сохраняется.
         int direction = (Player.controlDown ? 1 : 0) - (Player.controlUp ? 1 : 0);
-        Player.velocity.Y = PhaseRules.BaseVerticalSpeed * SpiritMovementMultiplier * direction * Player.gravDir;
+        Player.velocity.Y = PhaseRules.BaseVerticalSpeed * PhaseRules.SpeedMultiplier * direction * Player.gravDir;
         Player.fallStart = Player.fallStart2 = (int)(Player.position.Y / 16f);
     }
 

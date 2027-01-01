@@ -14,11 +14,11 @@ namespace gegwdwdw.Common.Systems
     public partial class AshenBiomePass
     {
         private static void PlaceNewCabins(int left, int right, int[] edge, int seed, ushort soil, ushort stone,
-            ushort wood, ushort soilWall, ushort stoneWall, List<Rectangle> rooms, int houses)
+            ushort wood, ushort soilWall, ushort stoneWall, List<Rectangle> rooms)
         {
-            // До двух, трёх или четырёх домиков вместе с перестроенными ледяными.
+            // До двух, трёх или четырёх отдельных сокровищниц в зависимости от ширины биома.
             int target = Math.Max(1, (right - left) / 200);
-            for (int n = houses; n < target; n++)
+            for (int n = 0; n < target; n++)
             {
                 double best = 0;
                 Rectangle site = default;
@@ -63,7 +63,7 @@ namespace gegwdwdw.Common.Systems
                 }
                 if (best == 0) break;
 
-                BuildCabin(site, wood, stoneWall, Corner(site.X, site.Y, seed) < .5);
+                BuildCabin(site, wood, Corner(site.X, site.Y, seed) < .5);
                 GenVars.structures.AddProtectedStructure(site, 3);
                 rooms.Add(site);
             }
@@ -85,7 +85,7 @@ namespace gegwdwdw.Common.Systems
         internal static int RoofY(int top, int distance) => top - (7 - distance) / 2;
         internal static bool RoofStep(int distance) => distance is 2 or 4 or 6;
 
-        private static void BuildCabin(Rectangle r, ushort wood, ushort wall, bool mirror)
+        private static void BuildCabin(Rectangle r, ushort wood, bool mirror)
         {
             int floor = r.Bottom - 1;
             for (int x = r.Left - 1; x <= r.Right; x++)
@@ -98,7 +98,7 @@ namespace gegwdwdw.Common.Systems
                 {
                     Tile t = Main.tile[x, y];
                     t.ClearTile();
-                    if (distance <= 6) Panel(x, y, r, wall);
+                    if (distance <= 6) SetTreasuryWall(t);
                     if (y == roof || y == floor || (distance == 6 && y < floor - 3) ||
                         (y == r.Top && distance <= 5 && distance >= 4))
                         t.ResetToType(wood);
@@ -114,10 +114,6 @@ namespace gegwdwdw.Common.Systems
             Place<AshenWoodDoorTile>(r.Left, floor - 3);
             Place<AshenWoodDoorTile>(r.Right - 1, floor - 3);
             Place<AshenWoodChandelierTile>(r.Center.X - 1, r.Top - 2);
-            int desk = mirror ? r.Left + 8 : r.Left + 2;
-            Place<AshenWoodTableTile>(desk, floor - 2);
-            Place<AshenWoodChairTile>(mirror ? desk - 1 : desk + 3, floor - 2, mirror ? 1 : -1);
-            Place<AshenWoodCandleTile>(desk + 1, floor - 3);
             PlaceAshenChest(ChestLeft(r, mirror), floor - 2);
             Place<AshenWoodLampTile>(mirror ? r.Left + 5 : r.Left + 7, floor - 3);
         }
@@ -127,28 +123,40 @@ namespace gegwdwdw.Common.Systems
     // планировки однозначно задают центр относительно левого края сундука.
     public sealed class AshenCabinRoofRepair : ModSystem
     {
-        private bool done;
-        public override void ClearWorld() => done = false;
-        public override void PostWorldGen() => done = true;
-        public override void LoadWorldData(TagCompound tag) => done = tag.GetBool("joinedRoofs");
-        public override void SaveWorldData(TagCompound tag) => tag["joinedRoofs"] = done;
+        private bool roofsJoined;
+        private bool shelvesRemoved;
+
+        public override void ClearWorld() => roofsJoined = shelvesRemoved = false;
+        public override void PostWorldGen() => roofsJoined = shelvesRemoved = true;
+
+        public override void LoadWorldData(TagCompound tag)
+        {
+            roofsJoined = tag.GetBool("joinedRoofs");
+            shelvesRemoved = tag.GetBool("removedCandleShelves");
+        }
+
+        public override void SaveWorldData(TagCompound tag)
+        {
+            tag["joinedRoofs"] = roofsJoined;
+            tag["removedCandleShelves"] = shelvesRemoved;
+        }
 
         public override void PostWorldLoad()
         {
-            if (done || Main.netMode == NetmodeID.MultiplayerClient) return;
+            if ((roofsJoined && shelvesRemoved) || Main.netMode == NetmodeID.MultiplayerClient) return;
             int chestType = ModContent.TileType<AshenWoodChestTile>();
             foreach (Chest chest in Main.chest)
             {
                 if (chest == null || !WorldGen.InWorld(chest.x, chest.y, 14)) continue;
                 Tile t = Main.tile[chest.x, chest.y];
                 if (!t.HasTile || t.TileType != chestType || chest.y < Main.worldSurface) continue;
-                Repair(chest.x + 4, chest.y - 4);
-                Repair(chest.x - 3, chest.y - 4);
+                Repair(chest.x + 4, chest.y - 4, mirror: true);
+                Repair(chest.x - 3, chest.y - 4, mirror: false);
             }
-            done = true;
+            roofsJoined = shelvesRemoved = true;
         }
 
-        private static void Repair(int center, int top)
+        private void Repair(int center, int top, bool mirror)
         {
             Tile light = Main.tile[center, top - 2];
             if (!light.HasTile || light.TileType != ModContent.TileType<AshenWoodChandelierTile>() ||
@@ -161,6 +169,10 @@ namespace gegwdwdw.Common.Systems
                 if (!OriginalWood(x, AshenBiomePass.RoofY(top, Math.Abs(dx))) ||
                     !OriginalWood(x, top + 6)) return;
             }
+
+            if (!shelvesRemoved)
+                RemoveCandleShelf(mirror ? center + 3 : center - 3, top + 4);
+            if (roofsJoined) return;
 
             for (int dx = -6; dx <= 6; dx++)
             {
@@ -183,6 +195,29 @@ namespace gegwdwdw.Common.Systems
                 return t.HasUnactuatedTile && t.TileType == wood && !t.HasActuator &&
                     !t.IsHalfBlock && t.Slope == SlopeType.Solid && t.TileColor == 0;
             }
+        }
+
+        private static void RemoveCandleShelf(int x, int y)
+        {
+            Tile shelf = Main.tile[x, y];
+            Tile candle = Main.tile[x, y - 1];
+            int platform = ModContent.TileType<AshenWoodPlatformTile>();
+            int wall = ModContent.WallType<AshenWoodWallUnsafe>();
+            if (!Original(shelf, platform) || !Original(candle, ModContent.TileType<AshenWoodCandleTile>())) return;
+
+            // Игрок мог продлить одиночную полку в мостик.
+            if (IsPlatform(Main.tile[x - 1, y]) || IsPlatform(Main.tile[x + 1, y])) return;
+
+            candle.ClearTile();
+            shelf.ClearTile();
+            WorldGen.SquareTileFrame(x, y);
+
+            bool Original(Tile t, int type) =>
+                t.HasUnactuatedTile && t.TileType == type && t.WallType == wall && t.TileColor == 0 &&
+                t.Slope == SlopeType.Solid && !t.IsHalfBlock && !t.HasActuator &&
+                !t.RedWire && !t.BlueWire && !t.GreenWire && !t.YellowWire;
+
+            static bool IsPlatform(Tile t) => t.HasTile && TileID.Sets.Platforms[t.TileType];
         }
     }
 }

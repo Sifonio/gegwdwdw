@@ -1,3 +1,4 @@
+using gegwdwdw.Content.Items.Placeable;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using gegwdwdw.Content.Tiles;
@@ -16,7 +17,7 @@ namespace gegwdwdw.Content.Walls
         {
             Main.wallHouse[Type] = true; // Подходит для жилья НИПов
             DustType = DustID.Ash;
-            AddMapEntry(new Color(55, 52, 49));
+            AddMapEntry(new Color(55, 52, 49), ModContent.GetInstance<AshenSoilWallItem>().DisplayName);
         }
     }
 }

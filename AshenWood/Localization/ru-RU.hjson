@@ -25,7 +25,7 @@ Mods: {
 
 			AshenWoodDresser: {
 				DisplayName: Комод из пепельной древесины
-				Tooltip: Верхние ящики хранят вещи, нижние открывают гардероб
+				Tooltip: Нажмите на верхние ящики, чтобы открыть хранилище, или на нижние, чтобы сменить одежду
 			}
 
 			AshenWoodClock: {
@@ -55,7 +55,7 @@ Mods: {
 
 			AshenWoodSink: {
 				DisplayName: Раковина из пепельной древесины
-				Tooltip: Служит источником воды для крафта
+				Tooltip: Заменяет источник воды при создании предметов
 			}
 
 			AshenWoodToilet: {
@@ -80,27 +80,27 @@ Mods: {
 
 			AshenWoodCandle: {
 				DisplayName: Свеча из пепельной древесины
-				Tooltip: Можно включать и выключать проводом
+				Tooltip: Можно включать и выключать сигналом по проводу
 			}
 
 			AshenWoodCandelabra: {
 				DisplayName: Канделябр из пепельной древесины
-				Tooltip: Можно включать и выключать проводом
+				Tooltip: Можно включать и выключать сигналом по проводу
 			}
 
 			AshenWoodChandelier: {
 				DisplayName: Люстра из пепельной древесины
-				Tooltip: Можно включать и выключать проводом
+				Tooltip: Можно включать и выключать сигналом по проводу
 			}
 
 			AshenWoodLamp: {
 				DisplayName: Торшер из пепельной древесины
-				Tooltip: Можно включать и выключать проводом
+				Tooltip: Можно включать и выключать сигналом по проводу
 			}
 
 			AshenWoodLantern: {
 				DisplayName: Фонарь из пепельной древесины
-				Tooltip: Можно включать и выключать проводом
+				Tooltip: Можно включать и выключать сигналом по проводу
 			}
 
 			DampLump: {
@@ -110,21 +110,6 @@ Mods: {
 					Призывает босса «Блуждающий сгусток»
 					Не расходуется при использовании
 					'''
-			}
-
-			EchoDroplet: {
-				// DisplayName: Echo Droplet
-				// Tooltip: ""
-			}
-
-			MirrorTag: {
-				// DisplayName: Mirror Tag
-				// Tooltip: ""
-			}
-
-			RustyRing: {
-				// DisplayName: Rusty Ring
-				// Tooltip: ""
 			}
 		}
 	}

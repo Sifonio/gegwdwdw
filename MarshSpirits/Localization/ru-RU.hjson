@@ -1,5 +1,7 @@
 Mods: {
 	gegwdwdw: {
+		MarshBuild: Болотные духи · версия {0}
+
 		NPCs: {
 			Mossling.DisplayName: Моховик
 			Undertow.DisplayName: Омутница

@@ -1,3 +1,4 @@
+using gegwdwdw.Content.Items.Placeable;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -30,7 +31,7 @@ namespace gegwdwdw.Content.Tiles
             MinPick = 65;            // Нужна хотя бы кирка из кошмара/багрянца (или поставь 0, если для старта)
             MineResist = 1.5f;
 
-            AddMapEntry(new Color(65, 63, 66));
+            AddMapEntry(new Color(65, 63, 66), ModContent.GetInstance<AshenStoneItem>().DisplayName);
         }
     }
 }
