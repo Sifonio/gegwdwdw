@@ -99,6 +99,7 @@ Items: {
 NPCs: {
 	ChoirOfWhispers.DisplayName: Хор эха
 	EchoOfChoir.DisplayName: Эхо хора
+	// WastelandJudge.DisplayName: Wasteland Judge
 }
 
 Biomes: {
