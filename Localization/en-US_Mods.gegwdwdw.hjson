@@ -109,6 +109,7 @@ Items: {
 NPCs: {
 	ChoirOfWhispers.DisplayName: Choir of Whispers
 	EchoOfChoir.DisplayName: Echo of the Choir
+	WastelandJudge.DisplayName: Wasteland Judge
 }
 
 Biomes: {
