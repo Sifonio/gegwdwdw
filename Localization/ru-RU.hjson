@@ -1,0 +1,97 @@
+Mods: {
+	PaleEchoWeapons: {
+		Items: {
+			DimSoulBlade: {
+				// DisplayName: Dim Soul Blade
+				// Tooltip: Hold attack for a three-swing combo. The final slash sweeps a full circle for 50% more damage.
+			}
+
+			BoneScratchers: {
+				// DisplayName: Bone Scratchers
+				// Tooltip: Hold attack for a combo. The finisher rakes twice in a cross, dealing 80% damage per hit.
+			}
+
+			RustedStiletto: {
+				// DisplayName: Rusted Stiletto
+				// Tooltip: Hold attack for a combo. Finish with three quick thrusts at 62.5% damage each.
+			}
+		}
+
+		// Projectiles.EchoStrike.DisplayName: Echo Strike
+
+		RecipeGroups: {
+			// Metals: Copper or Tin Bar
+			// Remains: Rotten Chunk or Vertebra
+		}
+	}
+
+	gegwdwdw: {
+		RecipeGroups: {
+			// Metals: Copper or Tin Bar
+			// CopperOrTinBar: Copper or Tin Bar
+			// Remains: Rotten Chunk or Vertebra
+		}
+
+		Items: {
+			EchoGreaves: {
+				// DisplayName: Echo Greaves
+				// Tooltip: ""
+			}
+
+			EchoHood: {
+				// DisplayName: Echo Hood
+				// SetBonus: +{0} defense
+				// Tooltip: ""
+			}
+
+			EchoMantle: {
+				// DisplayName: Echo Mantle
+				// Tooltip: ""
+			}
+
+			BoneScratchers: {
+				// DisplayName: Bone Scratchers
+				/* Tooltip:
+					'''
+					Hold attack to chain strikes
+					The third attack delivers two crossing slashes for 80% damage each
+					''' */
+			}
+
+			DimSoulBlade: {
+				// DisplayName: Dim Soul Blade
+				/* Tooltip:
+					'''
+					Hold attack to chain swings
+					The third swing hits all around you for 50% more damage
+					''' */
+			}
+
+			RustedStiletto: {
+				// DisplayName: Rusted Stiletto
+				/* Tooltip:
+					'''
+					Hold attack to chain thrusts
+					The third attack delivers three quick stabs for 62.5% damage each
+					''' */
+			}
+
+			WoodenScythe: {
+				// DisplayName: Wooden Scythe
+				/* Tooltip:
+					'''
+					Hold attack to chain swings
+					The third swing sweeps around you for 65% more damage
+					''' */
+			}
+		}
+
+		Projectiles: {
+			// EchoStrike.DisplayName: Echo Strike
+			// FallingChainProjectile.DisplayName: Falling Chain Projectile
+			// JudgeFlailProjectile.DisplayName: Judge Flail Projectile
+			// VerdictWaveProjectile.DisplayName: Verdict Wave Projectile
+			// WastelandShackleProjectile.DisplayName: Wasteland Shackle Projectile
+		}
+	}
+}
