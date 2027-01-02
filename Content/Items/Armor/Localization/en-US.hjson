@@ -1,0 +1,37 @@
+Mods: {
+	gegwdwdw: {
+		Buffs: {
+			WhisperFury: {
+				DisplayName: Whisper Fury
+				Description: +{0}% damage
+			}
+
+			WhisperFuryCooldown: {
+				DisplayName: Whisper Fury cooldown
+				Description: Once ready, the next hit you take empowers your attacks
+			}
+		}
+
+		Items: {
+			WhisperHelmet: {
+				SetBonus:
+					'''
+					Whisper Fury empowers your attacks for {0}s after you take damage.
+					Gain +1% damage per point of damage taken from that hit (up to +{1}%). Cooldown {2}s.
+					'''
+				DisplayName: Whisper Helmet
+				Tooltip: +4% spirit damage
+			}
+
+			WhisperBreastplate: {
+				DisplayName: Whisper Breastplate
+				Tooltip: +7% spirit damage
+			}
+
+			WhisperBoots: {
+				DisplayName: Whisper Boots
+				Tooltip: +6% movement speed
+			}
+		}
+	}
+}

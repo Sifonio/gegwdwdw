@@ -11,8 +11,8 @@ Mods: {
 			Unbound: unbound
 			Bonus:
 				'''
-				Spirit Mode [{0}] for {1}s. {3}% transparency, weightlessness and invulnerability.
-				+{4} percentage points to critical strike chance, +{5}% movement speed. Cooldown {2}s.
+				Press [{0}] to enter Spirit Mode for {1}s. You become weightless and invulnerable.
+				+{3}% critical strike chance, +{4}% movement speed. Cooldown {2}s.
 				'''
 		}
 
@@ -32,7 +32,7 @@ Mods: {
 
 				OtherSets: {
 					Label: Spirit Mode for other sets from this mod
-					Tooltip: For other complete sets from this mod, duration scales with the defense of all three pieces.
+					Tooltip: Whisper armor grants 2s of Spirit Mode. Duration for other sets scales with defense.
 				}
 
 				ArmorTimes: {

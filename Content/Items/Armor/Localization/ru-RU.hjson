@@ -1,0 +1,37 @@
+Mods: {
+	gegwdwdw: {
+		Buffs: {
+			WhisperFury: {
+				DisplayName: Ярость шёпота
+				Description: +{0}% к урону
+			}
+
+			WhisperFuryCooldown: {
+				DisplayName: Ярость шёпота восстанавливается
+				Description: После перезарядки следующий удар по вам усилит ваши атаки
+			}
+		}
+
+		Items: {
+			WhisperHelmet: {
+				SetBonus:
+					'''
+					Ярость шёпота усиливает атаки на {0} с после получения урона.
+					+1% к урону за каждую единицу здоровья, потерянную от удара (до +{1}%). Перезарядка — {2} с.
+					'''
+				DisplayName: Шлем шёпота
+				Tooltip: +4% к призрачному урону
+			}
+
+			WhisperBreastplate: {
+				DisplayName: Нагрудник шёпота
+				Tooltip: +7% к призрачному урону
+			}
+
+			WhisperBoots: {
+				DisplayName: Ботинки шёпота
+				Tooltip: +6% к скорости передвижения
+			}
+		}
+	}
+}

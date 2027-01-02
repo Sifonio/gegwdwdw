@@ -1,25 +1,22 @@
-using System.Collections.Generic;
-using Microsoft.Xna.Framework;
-using Terraria;
-using Terraria.ModLoader;
+using System;
 
 namespace gegwdwdw;
 
-// Terraria собирает описание комплекта в одну строку SetBonus с переносами.
-// Перекрашиваем её после добавления всех эффектов, сохраняя оформление остальных строк.
-public sealed class gegwdwdweTooltip : GlobalItem
+internal static class SetBonusText
 {
-    public override void ModifyTooltips(Item item, List<TooltipLine> tooltips)
+    // Заголовок Terraria остаётся на первой строке. Длина описания и язык могут меняться.
+    internal static bool Split(string text, string spirit, out string mode, out string stats)
     {
-        // Не перекрашиваем бонус ванильной брони или предметов других модов.
-        if (item.ModItem?.Mod != Mod) return;
-        if (item.headSlot < 0 && item.bodySlot < 0 && item.legSlot < 0) return;
-        if (Main.LocalPlayer.GetModPlayer<PhasePlayer>().EquippedDuration <= 0) return;
-
-        foreach (var line in tooltips)
-        {
-            if (line.Mod == "Terraria" && line.Name == "SetBonus")
-                line.OverrideColor = Color.Yellow;
-        }
+        mode = stats = string.Empty;
+        if (string.IsNullOrEmpty(spirit)) return false;
+        text = text.Replace("\r\n", "\n");
+        spirit = spirit.Replace("\r\n", "\n").TrimEnd();
+        if (spirit.Length == 0) return false;
+        int start = text.IndexOf(spirit, StringComparison.Ordinal);
+        if (start < 0) return false;
+        int end = start + spirit.Length;
+        mode = text.Substring(0, end);
+        stats = text.Substring(end).Trim();
+        return true;
     }
 }

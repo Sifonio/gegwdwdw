@@ -26,29 +26,23 @@ internal enum Relic
     DeadDiary = 26,              // Дневник умершего
     LostShroud = 27,             // Саван заблудшего
     StillBell = 28,              // Колокол безмолвия
-    BellShell = 29,              // Корпус звонаря
-    WispPendant = 30,            // Подвеска вольного духа
-    WispShield = 31              // Щит вольного духа
+    BellShell = 29               // Корпус звонаря
 }
 
 // Пустые номера сохранены для совместимости со старыми путями графики.
-internal enum Branch { Pulse, Glass, Book, Veil, Bell, Crown, Pendulum, Flight, Page, Clapper, Gale }
+internal enum Branch { Pulse, Glass, Book, Veil, Bell, Crown, Pendulum, Flight, Page, Clapper }
 
 // Единая таблица характеристик для мода и проверок. Время в тиках, расстояния в пикселях.
 internal static class RelicBalance
 {
     // Длина массива равна наибольшему ID + 1. Пропущенные номера не сдвигают папки оставшихся предметов.
-    // Щит занимает последний бит int. Проверки масок используют != 0, поэтому знак не мешает.
-    // Для следующего номера после 31 потребуется расширить маски в RelicPlayer и Select.
-    internal const int Slots = (int)Relic.WispShield + 1;
+    internal const int Slots = (int)Relic.BellShell + 1;
     // Damage и Speed задаются долями, Crit — процентными пунктами. Flat прибавляется
     // к урону оружия после умножения, поэтому даже стилет с 8 урона получает целую единицу.
     internal readonly record struct Bonus(float Damage = 0, int Crit = 0, float Speed = 0,
         int Pierce = 0, int Flat = 0, int Defense = 0);
     // Вещи одной ветви не суммируются. Ранг 1 или 2 — находка, 3 — улучшение, 4 и 5 — старшие ступени.
-    // SpiritSpeedPercent относится только к перемещению в активной фазе.
-    // Держим его отдельно от Stats.Speed, который ускоряет атаки оружием Spirit.
-    internal readonly record struct Node(Branch Family, int Rank, Bonus Stats, int SpiritSpeedPercent = 0);
+    internal readonly record struct Node(Branch Family, int Rank, Bonus Stats);
     // Постоянные свойства работают вне Режима Духа и без комплекта брони.
     internal static Node Info(Relic id) => id switch
     {
@@ -72,11 +66,6 @@ internal static class RelicBalance
         Relic.AbsentCrown    => new(Branch.Crown, 5, new(Damage: .10f, Crit: 7, Pierce: 10)),
         Relic.TemplePendulum => new(Branch.Pendulum, 5, new(Damage: .10f, Speed: .10f, Defense: 8)),
         Relic.ProcessionWings => new(Branch.Flight, 5, new(Damage: .10f)),
-        // Один и тот же камень даёт +50% в обоих предметах. Select выбирает щит
-        // при совместном ношении, поэтому ускорение применяется один раз.
-        // Шесть единиц защиты уже учтены в Item.defense самого щита.
-        Relic.WispPendant    => new(Branch.Gale, 2, default, SpiritSpeedPercent: 50),
-        Relic.WispShield     => new(Branch.Gale, 3, default, SpiritSpeedPercent: 50),
         _ => default
     };
 

@@ -40,7 +40,7 @@ Mods: {
 
 			EchoHood: {
 				// DisplayName: Echo Hood
-				// SetBonus: +{0} defense
+				SetBonus: +{0} к защите
 				// Tooltip: ""
 			}
 

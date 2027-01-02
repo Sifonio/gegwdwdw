@@ -92,11 +92,6 @@ public sealed partial class RelicPlayer
         descent = gravity = 0;
         Still = PhaseExit = ReadyFlash = VeilFade = launchAge = landAge = WingFrame = 0;
         WingPose = "Idle";
-        // После смерти или входа в мир остаток рывка не переносим.
-        shieldDashAge = shieldDashDirection = 0;
-        shieldStepSpeed = 0f;
-        // При смене мира и после смерти не продолжаем старую анимацию удара.
-        ResetShieldPose();
         ResetAttire();
         ClearPose();
     }
@@ -108,16 +103,12 @@ public sealed partial class RelicPlayer
         State.EchoLeft = State.EscapeLeft = State.BorrowLeft = 0;
         veilAtEntry = Relic.None;
         State.ClearWard();
-        ClearStatusIcons();
         State.CloseBook();
     }
 
     // Clock уже обновлён независимо от порядка двух ModPlayer. Переход обрабатываем один раз.
     public override void PostUpdateMiscEffects()
     {
-        // Оба таймера и экипировка к этому моменту уже проверены. Режим Духа
-        // показываем и у персонажа без реликвий, в том числе при скрытой броне.
-        SyncStatusIcons();
         if (Player.dead || Player.ghost) return;
         if (PhaseExit > 0) PhaseExit--;
         if (ReadyFlash > 0) ReadyFlash--;
@@ -217,60 +208,9 @@ public sealed partial class RelicPlayer
         if (inPhase && hadWings) Player.runAcceleration *= AirControl;
     }
 
-    // На свободном пути восемь шагов по 6 пикселей дают три дополнительных блока.
-    // Длительность удара и перезарядку по-прежнему задаёт Terraria.
-    private const int ShieldDashSteps = 8;
-    private const float ShieldStep = 3 * 16f / ShieldDashSteps;
-    private int shieldDashAge, shieldDashDirection;
-    private float shieldStepSpeed;
-
-    // eocDash ведёт игра. За один рывок даём только одну серию шагов, в том числе
-    // при смене аксессуаров или удержании клавиши. В слоте стиля Wears вернёт false.
-    private void ExtendShieldDash()
-    {
-        if (Player.dash != 2 || Player.eocDash <= 0)
-        {
-            shieldDashAge = 0;
-            return;
-        }
-
-        if (shieldDashAge >= ShieldDashSteps) return;
-        if (shieldDashAge == 0) shieldDashDirection = Math.Sign(Player.velocity.X);
-
-        // eocHit содержит номер поражённой цели. Отскок и движение от стены
-        // не ускоряем. При встречном вводе игрок может прервать усиление.
-        bool braking = shieldDashDirection > 0 ? Player.controlLeft : Player.controlRight;
-        if (!Wears(Relic.WispShield) || !Free || Player.dead || Player.ghost || braking
-            || Player.eocHit >= 0 || Player.velocity.X * shieldDashDirection <= 0f)
-        {
-            shieldDashAge = ShieldDashSteps;
-            return;
-        }
-
-        // Изменяем скорость только на один шаг до штатной проверки столкновений.
-        // Игрок проходит путь обычным движением, без переноса сквозь тайлы.
-        shieldDashAge++;
-        Player.velocity.X += shieldDashDirection * ShieldStep;
-        shieldStepSpeed = Player.velocity.X;
-    }
-
-    // Снимаем только нашу прибавку. Остановку у стены, смену направления
-    // или толчок, который уже изменил скорость во время движения, оставляем игре.
-    private void FinishShieldStep()
-    {
-        if (shieldStepSpeed == 0f) return;
-        if (Math.Abs(Player.velocity.X - shieldStepSpeed) < .001f)
-            Player.velocity.X -= shieldDashDirection * ShieldStep;
-        else
-            shieldDashAge = ShieldDashSteps;
-        shieldStepSpeed = 0f;
-    }
-
-    // Рывок доступен без крыльев и в обеих формах. Затем запоминаем скорость
-    // падения для прежней проверки приземления крыльев.
+    // Запоминаем скорость до столкновения, так как после удара о землю она уже равна нулю.
     public override void PreUpdateMovement()
     {
-        ExtendShieldDash();
         if (!Free || !Wears(Relic.ProcessionWings) || inPhase || Player.wet || Player.gravDir != gravity)
         {
             gravity = Player.gravDir;
@@ -359,11 +299,6 @@ public sealed partial class RelicPlayer
     // Возвращаем ровно потраченное время. Приземление и другие источники восстановления не отменяем.
     public override void PostUpdate()
     {
-        // Убираем разовый импульс до любых ранних выходов и расчёта следующего тика.
-        FinishShieldStep();
-        // К этому моменту Terraria уже проверила попадание щитом. Обновляем
-        // визуальное движение и при скрытом аксессуаре, до проверок видимости.
-        if (!Main.dedServ) UpdateShieldPose();
         if (Player.dead || Player.ghost) return;
         if (inPhase && hadWings)
         {

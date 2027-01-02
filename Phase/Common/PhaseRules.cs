@@ -74,16 +74,17 @@ public sealed class PhaseRules : ModSystem
         if (!IsModSet(p)) return 0;
         PhaseArmor set = PhaseArmor.WornBy(p);
         var config = ModContent.GetInstance<PhaseConfig>();
-        // Приоритет длительности — точное правило, затем Pale Echo, затем автоматический расчёт.
+        // Приоритет длительности — точное правило, затем параметры комплекта, затем автоматический расчёт.
         if (config.ArmorTimes != null)
             foreach (var r in config.ArmorTimes)
                 if (r?.Head?.Type == set.Head && r.Body?.Type == set.Body && r.Legs?.Type == set.Legs)
                     return ToTicks(r.Seconds);
 
-        // Только встроенный комплект Эха получает свою базовую длительность.
+        // У Эха своя настройка. Для Шёпота сохраняем переключатель других комплектов.
         if (p.armor[0].ModItem is EchoHood && p.armor[1].ModItem is EchoMantle
             && p.armor[2].ModItem is EchoGreaves) return ToTicks(config.PaleEchoSeconds);
         if (!config.OtherSets) return 0;
+        if (WhisperHelmet.WornBy(p)) return WhisperHelmet.SpiritSeconds * 60;
 
         // Автобаланс по защите только трёх вещей. Аксессуары и баффы время не меняют.
         int defense = p.armor[0].defense + p.armor[1].defense + p.armor[2].defense;
