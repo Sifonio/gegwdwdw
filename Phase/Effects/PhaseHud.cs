@@ -33,8 +33,9 @@ public sealed class PhaseHud : ModSystem
             pulse.Reset();
             return;
         }
-        var c = player.GetModPlayer<PhasePlayer>().Clock;
-        pulse.Tick(c.Active, c.Ready && !player.GetModPlayer<PendulumPlayer>().Active);
+        var phase = player.GetModPlayer<PhasePlayer>();
+        var c = phase.Clock;
+        pulse.Tick(c.Active, c.Ready && !phase.SunLocked && !player.GetModPlayer<PendulumPlayer>().Active);
     }
 
     // Сбрасываем состояние индикатора, чтобы вспышки не переходили между мирами.
@@ -74,20 +75,27 @@ public sealed class PhaseHud : ModSystem
         Point pos = SpiritMeter.Position(Main.screenWidth, Main.mapStyle == 1 ? Main.MapScale : 1f);
         // У маятника собственное условие показа. Полный комплект брони для него не нужен.
         HourArt.DrawHud(Main.spriteBatch, Main.LocalPlayer, pos);
+        Equinox.SkyArt.SolarTimer(Main.spriteBatch, Main.LocalPlayer);
         if (phase.EquippedDuration <= 0) return true;
         int x = pos.X, y = pos.Y;
         var batch = Main.spriteBatch;
         meter ??= new SpiritMeter(batch.GraphicsDevice);
         // Во время расплаты фаза недоступна даже при полном заряде.
-        bool locked = Main.LocalPlayer.GetModPlayer<PendulumPlayer>().Active;
+        bool solar = phase.SunLocked;
+        bool locked = solar || Main.LocalPlayer.GetModPlayer<PendulumPlayer>().Active;
         meter.Paint(batch, x, y, FilledPixels(clock), clock.Active, clock.Ready && !locked, pulse);
+
+        // Рисуем замок относительно самой шкалы, независимо от масштаба интерфейса и карты.
+        if (solar) Equinox.SkyArt.Lock(batch, x, y);
 
         // Название видно только под курсором. Таймер ниже работает независимо.
         if (IsHovered(x, y, Main.mouseX, Main.mouseY))
         {
             if (locked)
             {
-                Terraria.ModLoader.UI.UICommon.TooltipMouseText(PendulumRules.Text("SpiritLock"));
+                Terraria.ModLoader.UI.UICommon.TooltipMouseText(solar
+                    ? Language.GetTextValue($"Mods.{Mod.Name}.Equinox.Sealed")
+                    : PendulumRules.Text("SpiritLock"));
             }
             else
             {

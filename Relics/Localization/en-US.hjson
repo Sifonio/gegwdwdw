@@ -31,6 +31,7 @@ Mods: {
 			Crossout: Ink stroke • {0}
 			WardHits: Ward charge • {0} of {1}
 			WardReady: Ward active until the next hit
+			WardProtection: The next hit deals {0}% less damage
 			WardWeapon: Land Spirit hits to charge the ward
 			Ward: Wards do not stack. Switching bells resets the charge.
 			Step: Ghost Step • {0}
@@ -43,6 +44,19 @@ Mods: {
 			Echo: Spirit damage increased by {0}% after leaving Spirit Mode
 			Dive: Landing slam • {0}
 			Shift: Hold Shift for details
+			RushSpeed: +{0}% movement speed in Spirit Mode
+			WispDash:
+				'''
+				On clear ground, your dash travels 3 tiles farther.
+				Hitting an enemy makes you bounce back and briefly grants immunity.
+				The dash and defense also work outside Spirit Mode.
+				'''
+			Gale:
+				'''
+				The gem speeds up both horizontal and vertical movement.
+				The bonus ends when you leave Spirit Mode or unequip the item.
+				The pendant and shield do not stack their movement bonuses.
+				'''
 			Damage:
 				'''
 				Effects use damage before critical hits and defense.
@@ -308,33 +322,44 @@ Mods: {
 					'''
 			}
 
+			WispPendant: {
+				DisplayName: Free Spirit Pendant
+				Tooltip: +50% movement speed in Spirit Mode
+			}
+
+			WispShield: {
+				DisplayName: Shield of the Free Spirit
+				Tooltip:
+					'''
+					Allows you to dash into enemies and bash them with the shield
+					Double-tap left or right
+					+50% movement speed in Spirit Mode
+					'''
+			}
+
 			MossTuft: {
 				DisplayName: Tuft of Marsh Moss
 				Tooltip: Found on Mosslings by day in the Ashen biome.
 			}
-
-			EchoDroplet: {
-				DisplayName: Echo Droplet
-				Tooltip: Carries the voices of the Porcelain Undertow and Stilt Mourner.
-			}
-
-			RustyRing: {
-				DisplayName: Rusty Ring
-				Tooltip: A link from the Armless Bell Ringer's chain.
-			}
-
-			GlassTear: {
-				DisplayName: Glass Tear
-				Tooltip: A Glasswing fragment found in Hardmode.
-			}
-
-			MirrorTag: {
-				DisplayName: Mirror Tag
-				Tooltip: The Collector of Names appears at night after the first mechanical boss.
-			}
 		}
 
 		Buffs: {
+			SpectralWard: {
+				DisplayName: Spectral Ward
+				Description: Reduces damage from the next hit
+			}
+
+			SpiritInvulnerability: {
+				DisplayName: Spirit Mode
+				Description: You are invulnerable while Spirit Mode is active
+			}
+
+			// Fallback text while the equipped bonus is unavailable.
+			SpectralRush: {
+				DisplayName: Spectral Rush
+				Description: Increases movement speed in Spirit Mode
+			}
+
 			PriceOfTime: {
 				DisplayName: Price of Time
 				Description: Defense remains at zero until the effect expires.

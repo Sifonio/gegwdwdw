@@ -1,3 +1,4 @@
 displayName = trwwerd
 author = Sifon
 version = 0.3.15
+buildIgnore = Relics/Materials/RustyRing.png, Relics/Materials/MirrorTag.png, Relics/Materials/GlassTear.png, Relics/Materials/EchoDroplet.png
