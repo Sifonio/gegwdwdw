@@ -111,6 +111,21 @@ Mods: {
 					Не расходуется при использовании
 					'''
 			}
+
+			EchoDroplet: {
+				// DisplayName: Echo Droplet
+				// Tooltip: ""
+			}
+
+			MirrorTag: {
+				// DisplayName: Mirror Tag
+				// Tooltip: ""
+			}
+
+			RustyRing: {
+				// DisplayName: Rusty Ring
+				// Tooltip: ""
+			}
 		}
 	}
 }
