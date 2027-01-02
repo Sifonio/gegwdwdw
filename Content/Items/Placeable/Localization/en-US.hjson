@@ -1,0 +1,15 @@
+Mods: {
+	gegwdwdw: {
+		Items: {
+			AshenBrickItem: {
+				DisplayName: Ashen Brick
+				Tooltip: ""
+			}
+
+			AshenBrickWallItem: {
+				DisplayName: Ashen Brick Wall
+				Tooltip: ""
+			}
+		}
+	}
+}

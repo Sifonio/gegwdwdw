@@ -1,0 +1,15 @@
+Mods: {
+	gegwdwdw: {
+		Items: {
+			AshenBrickItem: {
+				DisplayName: Пепельные кирпичи
+				Tooltip: ""
+			}
+
+			AshenBrickWallItem: {
+				DisplayName: Стена из пепельных кирпичей
+				Tooltip: ""
+			}
+		}
+	}
+}
